@@ -50,6 +50,12 @@ nav.tabs { display: flex; gap: 6px; margin-block: 20px 16px; flex-wrap: wrap; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
 .stat .k { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.rev { margin: 0 0 22px; }
+.rev-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 7px 14px; color: var(--muted); font-weight: 600; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.revbar { height: 8px; border-radius: 4px; background: var(--accent, #ff2d55); min-width: 2px; }
 .stat .v { font-family: var(--display); font-size: 22px; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
 .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
@@ -190,6 +196,20 @@ dialog::backdrop { background: #000c; }
 
     <section id="tab-payments" hidden>
       <div class="stats" id="payStats"></div>
+      <div class="rev">
+        <div class="rev-head">
+          <b>Орлогын задаргаа</b>
+          <div class="seg" id="revSeg">
+            <button data-g="day" aria-pressed="true">Өдрөөр</button>
+            <button data-g="week" aria-pressed="false">7 хоногоор</button>
+            <button data-g="month" aria-pressed="false">Сараар</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Хугацаа</th><th>Төлбөрийн тоо</th><th>Багц</th><th>Түрээс</th><th>Нийт орлого</th><th></th></tr></thead>
+          <tbody id="revRows"></tbody>
+        </table></div>
+      </div>
       <div class="table-wrap"><table>
         <thead><tr><th>Огноо</th><th>Хэрэглэгч</th><th>Төрөл</th><th>Кино</th><th>Дүн</th><th>Төлөв</th></tr></thead>
         <tbody id="payRows"></tbody>
@@ -760,20 +780,53 @@ dialog::backdrop { background: #000c; }
   });
 
   // ---------- Төлбөр ----------
+  // ---------- Орлогын задаргаа (Улаанбаатарын цагаар) ----------
+  let revDaily = [], revGroup = "day";
+  const ymd = (d) => d.toISOString().slice(0, 10);
+  const mondayOf = (s) => { const d = new Date(s + "T00:00:00Z"); const w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return ymd(d); };
+  const addDays = (s, n) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return ymd(d); };
+  const ubToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  function renderRevenue() {
+    const buckets = new Map();
+    for (const r of revDaily) {
+      const day = String(r.day);
+      const key = revGroup === "day" ? day : revGroup === "week" ? mondayOf(day) : day.slice(0, 7);
+      const b = buckets.get(key) || { total: 0, cnt: 0, sub: 0, rent: 0 };
+      b.total += Number(r.total); b.cnt += r.cnt; b.sub += Number(r.sub_total); b.rent += Number(r.rent_total);
+      buckets.set(key, b);
+    }
+    const keys = [...buckets.keys()].sort().reverse().slice(0, revGroup === "day" ? 60 : revGroup === "week" ? 26 : 24);
+    const max = Math.max(1, ...keys.map((k) => buckets.get(k).total));
+    const label = (k) => revGroup === "day" ? k : revGroup === "week" ? `${k} – ${addDays(k, 6)}` : k;
+    $("#revRows").innerHTML = keys.length ? keys.map((k) => { const b = buckets.get(k); return `
+      <tr><td class="num">${label(k)}</td><td class="num">${b.cnt}</td><td class="num">${fmt(b.sub)}</td><td class="num">${fmt(b.rent)}</td>
+      <td class="num"><b>${fmt(b.total)}</b></td><td style="width:30%"><div class="revbar" style="width:${(b.total / max * 100).toFixed(1)}%"></div></td></tr>`; }).join("")
+      : `<tr><td colspan="6" class="empty">Одоогоор орлого алга.</td></tr>`;
+  }
+  document.querySelectorAll("#revSeg button").forEach((b) => b.addEventListener("click", () => {
+    revGroup = b.dataset.g;
+    document.querySelectorAll("#revSeg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    renderRevenue();
+  }));
+
   async function loadPayments() {
-    const { data, error } = await sb.rpc("admin_payments", { p_limit: 300 });
+    const [{ data, error }, rev] = await Promise.all([sb.rpc("admin_payments", { p_limit: 300 }), sb.rpc("admin_revenue_daily")]);
     if (error) { toast("Төлбөр ачаалж чадсангүй: " + error.message); return; }
     const rows = data || [];
-    const paid = rows.filter((r) => r.status === "paid");
-    const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
-    const paidMonth = paid.filter((r) => new Date(r.paid_at) >= month);
-    const sum = (a) => a.reduce((s, r) => s + r.amount, 0);
+    revDaily = rev.error ? [] : (rev.data || []);
+    if (rev.error) toast("Орлогын задаргаа ачаалж чадсангүй: " + rev.error.message);
+    const today = ubToday(), week = mondayOf(today), month = today.slice(0, 7);
+    const tot = (f) => revDaily.filter(f).reduce((s, r) => s + Number(r.total), 0);
+    const cntAll = revDaily.reduce((s, r) => s + r.cnt, 0);
     $("#payStats").innerHTML = [
-      ["Нийт орлого", fmt(sum(paid))],
-      ["Энэ сарын орлого", fmt(sum(paidMonth))],
-      ["Амжилттай төлбөр", paid.length],
+      ["Өнөөдөр", fmt(tot((r) => String(r.day) === today))],
+      ["Энэ 7 хоног", fmt(tot((r) => String(r.day) >= week))],
+      ["Энэ сар", fmt(tot((r) => String(r.day).slice(0, 7) === month))],
+      ["Нийт орлого", fmt(tot(() => true))],
+      ["Амжилттай төлбөр", cntAll],
       ["Хүлээгдэж буй", rows.filter((r) => r.status === "pending").length],
     ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+    renderRevenue();
     $("#payRows").innerHTML = rows.length ? rows.map((r) => `
       <tr>
         <td class="num">${dt(r.paid_at || r.created_at)}</td>
