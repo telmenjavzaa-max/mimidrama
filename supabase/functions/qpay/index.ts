@@ -4,7 +4,7 @@
 // GET/POST ?callback=1&payment_id=...                         → QPay-ийн callback
 // Нууц тохиргоо (Supabase → Edge Functions → Secrets):
 //   QPAY_USERNAME, QPAY_PASSWORD, QPAY_INVOICE_CODE, (сонголттой) QPAY_BASE_URL
-//   QPAY2_USERNAME, QPAY2_PASSWORD, QPAY2_INVOICE_CODE
+//   QPAY2_* — 2026-12-11-нээс шинэ нэхэмжлэх үүсгэхгүй (зөвхөн өмнө үүссэн нэхэмжлэхийг шалгахад)
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -49,7 +49,6 @@ async function currentUser(req: Request) {
 // Token-ийг дахин ашиглана (QPay: хүчинтэй token байхад шинээр бүү ав)
 const cachedBy: Record<number, { token: string; exp: number } | null> = { 1: null, 2: null };
 const env2 = (acct: number, name: string) => Deno.env.get((acct === 2 ? "QPAY2_" : "QPAY_") + name);
-const qpay2Enabled = () => !!(env2(2, "USERNAME") && env2(2, "PASSWORD") && env2(2, "INVOICE_CODE"));
 async function qpayToken(acct = 1) {
   const cached = cachedBy[acct];
   if (cached && Date.now() < cached.exp) return cached.token;
@@ -89,13 +88,24 @@ async function sendCapiPurchase(paymentId: string) {
   const token = Deno.env.get("META_CAPI_TOKEN");
   const pixel = Deno.env.get("META_PIXEL_ID") || "1491307626132758";
   if (!token) return;
-  const [p] = await db(`payments?id=eq.${paymentId}&select=id,user_id,amount,plan_code,movie_id,paid_at,fbp,fbc,client_ua`);
+  const [p] = await db(`payments?id=eq.${paymentId}&select=id,user_id,amount,plan_code,movie_id,paid_at,fbp,fbc,client_ua,client_ip`);
   if (!p) return;
-  // Хувийн мэдээлэл (имэйл, утас) илгээхгүй — зөвхөн кодолсон дотоод ID + Facebook cookie
-  const ud: Record<string, unknown> = { external_id: [await sha256(p.user_id)] };
+  // Advanced matching: имэйл/утсыг SHA-256-аар кодолж илгээнэ (Meta-гийн стандарт), IP + UA хамт
+  const ud: Record<string, unknown> = { external_id: [await sha256(p.user_id)], country: [await sha256("mn")] };
   if (p.fbp) ud.fbp = p.fbp;
   if (p.fbc) ud.fbc = p.fbc;
-  if (p.client_ua) ud.client_user_agent = p.client_ua;
+  if (p.client_ip) { ud.client_ip_address = p.client_ip; if (p.client_ua) ud.client_user_agent = p.client_ua; }
+  try {
+    const ar = await fetch(`${SB_URL}/auth/v1/admin/users/${p.user_id}`, { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } });
+    if (ar.ok) {
+      const u = await ar.json();
+      const em = String(u?.email || "").trim().toLowerCase();
+      if (em.includes("@")) ud.em = [await sha256(em)];
+      let ph = String(u?.phone || "").replace(/\D/g, "");
+      if (ph.length === 8) ph = "976" + ph;
+      if (ph.length >= 10) ud.ph = [await sha256(ph)];
+    }
+  } catch (e) { console.error("capi user", e); }
   const body = { data: [{
     event_name: "Purchase", event_time: Math.floor(new Date(p.paid_at || Date.now()).getTime() / 1000), event_id: p.id,
     action_source: "website", event_source_url: "https://mimidrama.mn/", user_data: ud,
@@ -124,10 +134,17 @@ async function verifyAndGrant(payment: { id: string; amount: number; status: str
   const paid = Math.max(paidSum, Number(res?.paid_amount || 0));
   if (paidRows.length && paid >= payment.amount) {
     const granted = await db("rpc/grant_payment", { method: "POST", body: JSON.stringify({ p_payment: payment.id }) });
-    if (granted === true && acct !== 2) await sendCapiPurchase(payment.id).catch((e) => console.error("capi", e));
+    if (granted === true) await sendCapiPurchase(payment.id).catch((e) => console.error("capi", e));
     return "paid";
   }
   return "pending";
+}
+
+// Хэрэглэгчийн IP (Supabase edge proxy-ийн толгойнуудаас)
+function clientIp(req: Request): string | null {
+  const raw = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0];
+  const ip = String(raw || "").trim();
+  return /^[0-9a-f:.]{3,45}$/i.test(ip) ? ip : null;
 }
 
 const lastCheck = new Map<string, number>();
@@ -149,7 +166,8 @@ Deno.serve(async (req: Request) => {
 
     // ---- Холболт шалгах (нууц мэдээлэл буцаахгүй) ----
     if (url.searchParams.get("ping")) {
-      try { await qpayToken(); return json({ qpay: "ok" }); } catch (e) { return json({ qpay: "error", detail: String((e as Error).message).replace(/Basic \S+/g, "") }, 502); }
+      const pa = url.searchParams.get("ping") === "2" ? 2 : 1;
+      try { await qpayToken(pa); return json({ qpay: "ok", acct: pa }); } catch (e) { return json({ qpay: "error", detail: String((e as Error).message).replace(/Basic \S+/g, "") }, 502); }
     }
 
     if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -176,11 +194,7 @@ Deno.serve(async (req: Request) => {
         description = `MimiDrama — ${movie.title} (${plan.hours} цаг)`;
       }
 
-      let acct = 1;
-      if (qpay2Enabled() && new Date(user.created_at).getTime() >= Date.parse("2026-11-17T20:58:00+08:00")) {
-        const admin = await fetch(`${SB_URL}/rest/v1/rpc/is_admin`, { method: "POST", headers: { apikey: ANON, Authorization: req.headers.get("Authorization") || "", "Content-Type": "application/json" }, body: "{}" }).then((r) => r.ok ? r.json() : true).catch(() => true);
-        if (admin !== true) acct = await db("rpc/next_qpay_account", { method: "POST", body: "{}" }).then((v) => (v === 2 ? 2 : 1)).catch(() => 1);
-      }
+      const acct = 1; // бүх төлбөр үндсэн QPay данс руу
       const [payment] = await db("payments", {
         method: "POST",
         body: JSON.stringify({
@@ -188,11 +202,11 @@ Deno.serve(async (req: Request) => {
           fbp: /^fb\.\d\.\d+\.\d+$/.test(String(body.fbp || "")) ? body.fbp : null,
           fbc: /^fb\.\d\.\d+\.[\w-]{1,500}$/.test(String(body.fbc || "")) ? body.fbc : null,
           client_ua: (req.headers.get("user-agent") || "").slice(0, 400) || null,
+          client_ip: clientIp(req),
         }),
       });
 
       const invoiceCode = env2(acct, "INVOICE_CODE")?.trim();
-      if (acct === 2) description = "MB-" + String(parseInt(payment.id.replace(/-/g, "").slice(0, 8), 16) % 10000).padStart(4, "0");
       if (!invoiceCode) throw new Error("QPAY_INVOICE_CODE тохируулаагүй байна");
       const token = await qpayToken(acct);
       const inv = await qpay("/v2/invoice", token, {
@@ -213,7 +227,7 @@ Deno.serve(async (req: Request) => {
         payment_id: payment.id,
         amount,
         description,
-        hidden: acct === 2,
+        hidden: false,
         qr_image: inv.qr_image || null,
         qr_text: inv.qr_text || null,
         short_url: inv.qPay_shortUrl || null,

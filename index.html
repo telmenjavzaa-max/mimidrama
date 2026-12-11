@@ -1138,7 +1138,13 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
   async function onUser(user) {
     state.user = user;
     // Pixel-д кодолсон дотоод ID (сервер талын Purchase-тэй тааруулахад)
-    if (user && window.fbq && PIXEL && crypto?.subtle) crypto.subtle.digest("SHA-256", new TextEncoder().encode(user.id)).then((b) => { try { fbq("init", PIXEL, { external_id: [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("") }); } catch {} });
+    // Manual advanced matching: Pixel имэйл/утсыг өөрөө SHA-256-аар кодолж илгээнэ
+    if (user && window.fbq && PIXEL && crypto?.subtle) crypto.subtle.digest("SHA-256", new TextEncoder().encode(user.id)).then((b) => { try {
+      const am = { external_id: [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""), country: "mn" };
+      const em = String(user.email || "").trim().toLowerCase(); if (em.includes("@")) am.em = em;
+      let ph = String(user.phone || "").replace(/\D/g, ""); if (ph.length === 8) ph = "976" + ph; if (ph.length >= 10) am.ph = ph;
+      fbq("init", PIXEL, am);
+    } catch {} });
     await Promise.all([loadFavs(), loadAccess(), loadProgress()]);
     render();
     if (user && !state.pinSetting) runPending();
