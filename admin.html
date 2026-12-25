@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Layout: удирдлагын самбар — дээр нь гарчиг ба таб, доор нь хүснэгт/карт; засварлах цонх dialog-оор */
+/* Layout: зүүн талд бүлэглэсэн цэс, баруун талд хуудас; утсан дээр цэс нь дээд товчноос нээгдэнэ; засварлах цонх dialog-оор */
 :root {
   --bg: #0b0912; --surface: #17121f; --surface-2: #211a2c; --line: #2b2337;
   --fg: #f4f1f7; --muted: #9b93a8; --brass: #ff2d55; --brass-ink: #ffffff;
@@ -30,22 +30,82 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 a { color: var(--brass); }
 
-header { border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 5; }
-header .wrap { display: flex; align-items: center; gap: 14px; padding-block: 12px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; } .brand img { height: 30px; width: auto; display: block; }
-.brand small { font-family: var(--mono); font-weight: 500; font-size: 11px; color: var(--brass); margin-left: 8px; letter-spacing: .1em; }
 .spacer { flex: 1; }
 .who { color: var(--muted); font-size: 13px; }
 .btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+a.btn { color: inherit; }
 .btn:hover { border-color: var(--muted); }
 .btn.primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
 .btn.danger { color: var(--err); }
 .btn.sm { padding: 5px 10px; font-size: 13px; }
 .btn[disabled] { opacity: .5; cursor: default; }
 
-nav.tabs { display: flex; gap: 6px; margin-block: 20px 16px; flex-wrap: wrap; }
-.tab { border: 1px solid var(--line); background: transparent; padding: 8px 16px; border-radius: 99px; color: var(--muted); font-weight: 600; }
-.tab[aria-selected="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* ---- зүүн цэс ---- */
+.ad { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.ad-n { background: var(--surface); border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; z-index: 8; }
+.ad-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 20px 0; }
+.nav-btn { display: none; }
+.nav-btn svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; }
+.ad-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; display: flex; flex-direction: column; padding: 18px 12px 18px; }
+.ad-body nav > div { display: grid; gap: 2px; } .ad-body nav > div + div { margin-top: 18px; }
+.ad-body nav small { padding: 0 12px 5px; color: var(--muted); font-size: 13px; }
+.ad-body nav button { border: 0; background: none; text-align: left; min-height: 40px; padding: 0 12px; border-radius: 8px; font-weight: 600; font-size: 14.5px; color: #d9d3e2; }
+.ad-body nav button:hover { background: var(--surface-2); color: var(--fg); }
+.ad-body nav button[aria-current] { background: #ff2d5529; color: #fff; }
+.ren input { min-height: 38px; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); padding: 0 11px; font-weight: 600; font-size: 14px; }
+.ren > div > input:first-child { font-weight: 500; font-size: 13px; color: var(--muted); }
+.ren > div { gap: 5px; }
+.ad-f { margin-top: auto; padding: 22px 6px 0; display: grid; gap: 8px; justify-items: start; }
+.ad-f .who { overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding-top: 6px; }
+.ad-m { padding: 24px clamp(16px, 3vw, 40px) 70px; min-width: 0; max-width: 1400px; }
+.ad-m h1 { margin: 0 0 6px; font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ad-m h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.lead { margin: 0 0 18px; color: var(--muted); max-width: 68ch; }
+.ad-h { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; } .ad-h h1, .ad-h h2 { margin: 0; }
+.pn { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 18px; min-width: 0; }
+.pn .table-wrap { margin: 0 -18px -18px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; align-items: start; }
+.warn { margin: 0 0 14px; padding: 11px 14px; border-radius: 10px; background: color-mix(in srgb, var(--warn) 13%, var(--surface)); color: var(--fg); }
+.lk { border: 0; background: none; padding: 0; color: #ff7d97; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.lnk { border: 0; background: none; padding: 0; font-weight: 600; text-align: left; } .lnk:hover { text-decoration: underline; text-underline-offset: 3px; }
+td small { display: block; color: var(--muted); font-size: 12px; } .n { text-align: right; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--line); background: transparent; padding: 7px 13px; border-radius: 99px; color: var(--muted); font-weight: 600; font-size: 13px; }
+.chips button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.flt { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 14px; }
+.flt input[type="date"], .find { padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+.find { flex: 1 1 240px; max-width: 420px; }
+.pager { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+.bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; height: 200px; }
+.bars div { display: grid; gap: 6px; justify-items: center; align-content: end; height: 100%; font-size: 12.5px; color: var(--muted); } .bars b { color: var(--fg); font-size: 13px; font-variant-numeric: tabular-nums; } .bars i { width: min(46px, 100%); border-radius: 5px 5px 0 0; background: var(--brass); }
+.cht { display: flex; align-items: stretch; gap: 2px; height: 200px; border-bottom: 1px solid var(--line); }
+.cht span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; position: relative; } .cht span:hover, .cht span:focus-visible { background: var(--surface-2); outline: 0; }
+.cht b { background: var(--brass); } .cht u { background: #b9a4f0; } .cht span > :first-child { border-radius: 3px 3px 0 0; }
+.cht-x { display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.cht-s { min-height: 1.5em; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+.lg { display: flex; gap: 16px; margin: 10px 0 0; color: var(--muted); font-size: 13px; } .lg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--brass); } .lg i.r { background: #b9a4f0; }
+.rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .rank b { font-variant-numeric: tabular-nums; } .rank i { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--brass); min-width: 3px; }
+.txg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px 18px; } .txg .w { grid-column: 1 / -1; }
+.tx { display: grid; gap: 5px; align-content: start; } .tx > span { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); } .tx .lk { font-size: 12.5px; flex: none; }
+.tx input, .tx textarea, .mnu input[type="text"] { padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-size: 14px; width: 100%; } .tx textarea { resize: vertical; }
+.ib { border: 1px solid var(--line); background: var(--surface-2); width: 34px; height: 34px; border-radius: 8px; display: inline-grid; place-items: center; padding: 0; } .ib svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.2; fill: none; } .ib[disabled] { opacity: .3; cursor: default; }
+.mv { display: inline-flex; gap: 5px; }
+input[role="switch"] { appearance: none; width: 42px; height: 24px; border-radius: 99px; background: var(--line); border: 0; position: relative; cursor: pointer; margin: 0; flex: none; } input[role="switch"]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: translate .15s; } input[role="switch"]:checked { background: var(--brass); } input[role="switch"]:checked::after { translate: 18px 0; } input[role="switch"]:disabled { opacity: .4; cursor: default; }
+.lay { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; max-width: 640px; } .lay li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; } .lay li.off b { color: var(--muted); font-weight: 500; }
+.savebar { position: sticky; bottom: 14px; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; z-index: 4; } .savebar b { margin-right: auto; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 900px) {
+  .ad { display: block; } .ad-n { height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .ad-top { padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; } .nav-btn { display: inline-flex; min-height: 40px; }
+  .ad-body { display: none; } .ad-n.open .ad-body { display: flex; max-height: calc(100dvh - 62px); padding-top: 4px; } .ad-body nav button { min-height: 44px; } .ad-body nav > div + div { margin-top: 12px; }
+  .ad-f { grid-template-columns: auto auto; justify-content: start; } .ad-f .who { grid-column: 1 / -1; }
+  .ad-m { padding-top: 18px; }
+}
+@media (max-width: 640px) {
+  .mnu, .mnu tbody { display: block; min-width: 0; } .mnu thead { display: none; } .mnu tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px; border-bottom: 1px solid var(--line); align-items: center; } .mnu tr:last-child { border-bottom: 0; } .mnu td { padding: 0; border: 0; } .mnu td.sw { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; } .mnu td.sw::before { content: attr(data-l); color: var(--muted); font-size: 13px; }
+  .bars { gap: 5px; } .bars b { font-size: 10.5px; white-space: nowrap; }
+}
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
@@ -63,10 +123,10 @@ nav.tabs { display: flex; gap: 6px; margin-block: 20px 16px; flex-wrap: wrap; }
 
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
 table { width: 100%; border-collapse: collapse; min-width: 720px; }
-th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th.n, td.n { text-align: right; } th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; background: var(--surface); }
 tr:last-child td { border-bottom: 0; }
-td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td.num { white-space: nowrap; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .thumb { width: 40px; aspect-ratio: 2 / 3; border-radius: 4px; object-fit: cover; background: var(--surface-2); display: block; }
 .pill { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; }
 .pill.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
@@ -96,8 +156,8 @@ dialog::backdrop { background: #000c; }
 .msg { font-size: 13px; min-height: 1.2em; }
 .msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
 
-.gate { max-width: 420px; margin: 12vh auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 26px; display: grid; gap: 14px; text-align: center; }
-.gate h1 { font-family: var(--display); font-size: 20px; margin: 0; }
+.gate { max-width: 420px; width: calc(100% - 32px); margin: 12vh auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 26px; display: grid; gap: 14px; text-align: center; }
+.gate .brand, .gate .btn { justify-content: center; } .gate h1 { font-family: var(--display); font-size: 20px; margin: 0; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-weight: 600; z-index: 50; }
 
 .backdrop-box img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 8px; background: var(--surface-2); }
@@ -114,18 +174,8 @@ dialog::backdrop { background: #000c; }
 </head>
 <body>
 
-<header>
-  <div class="wrap">
-    <div class="brand"><img src="img/logo-header.png" alt="MimiDrama"><small>АДМИН</small></div>
-    <span class="spacer"></span>
-    <a class="btn sm" href="./">← Сайт руу</a>
-    <span class="who" id="who"></span>
-    <button class="btn sm" id="logout" hidden>Гарах</button>
-  </div>
-</header>
-
-<main class="wrap">
   <section class="gate" id="gate">
+    <a class="brand" href="./" aria-label="Сайт руу буцах"><img src="img/logo-header.png" alt="MimiDrama"></a>
     <h1 id="gateTitle">Ачаалж байна…</h1>
     <p class="hint" id="gateText"></p>
     <button class="btn primary" id="gateLogin" hidden>Google-ээр нэвтрэх</button>
@@ -141,18 +191,94 @@ dialog::backdrop { background: #000c; }
       </form>
       <div class="msg" id="aMsg" role="status"></div>
     </div>
+    <button class="btn" id="gateOut" hidden>Өөр аккаунтаар нэвтрэх</button>
   </section>
 
-  <div id="app" hidden>
-    <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="movies" aria-selected="true">Кино, цуврал</button>
-      <button class="tab" role="tab" data-tab="plans" aria-selected="false">Багц</button>
-      <button class="tab" role="tab" data-tab="payments" aria-selected="false">Төлбөр</button>
-      <button class="tab" role="tab" data-tab="users" aria-selected="false">Хэрэглэгчид</button>
-      <button class="tab" role="tab" data-tab="admins" aria-selected="false">Админууд</button>
-    </nav>
+  <div id="app" class="ad" hidden>
+  <aside class="ad-n" id="side">
+    <div class="ad-top"><a class="brand" href="./" aria-label="Сайт руу буцах"><img src="img/logo-header.png" alt="MimiDrama"></a>
+      <button type="button" class="btn sm nav-btn" id="navBtn" aria-expanded="false" aria-controls="navBody"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span></span></button></div>
+    <div class="ad-body" id="navBody">
+      <nav id="navItems" aria-label="Админ цэс"></nav>
+      <div class="ad-f">
+        <button type="button" class="btn sm" id="renBtn">Цэсний нэр солих</button>
+        <a class="btn sm" href="./">Сайт руу буцах</a>
+        <span class="who" id="who"></span>
+        <button type="button" class="lk" id="logout">Гарах</button>
+      </div>
+    </div>
+  </aside>
+  <main class="ad-m">
+    <section id="tab-home" hidden><div id="homeBox"></div></section>
 
-    <section id="tab-movies">
+    <section id="tab-orders" hidden>
+      <h1 data-h="orders"></h1>
+      <div class="flt" style="margin-top:14px">
+        <input class="find" id="oq" type="search" placeholder="Утас, Gmail, кино, багцаар хайх" aria-label="Захиалга хайх">
+        <div class="chips" id="oType"><button data-v="" aria-pressed="true">Бүгд</button><button data-v="sub" aria-pressed="false">Багц</button><button data-v="rent" aria-pressed="false">Түрээс</button></div>
+        <div class="chips" id="oStatus"><button data-v="paid" aria-pressed="true">Төлсөн</button><button data-v="pending" aria-pressed="false">Төлөөгүй</button><button data-v="" aria-pressed="false">Бүх төлөв</button></div>
+      </div>
+      <div id="orderBox"></div>
+    </section>
+
+    <section id="tab-money" hidden>
+      <div class="ad-h"><h1 data-h="money"></h1><button type="button" class="btn" id="csvBtn">Excel-д татах</button></div>
+      <div class="stats" id="payStats"></div>
+      <div class="flt">
+        <div class="chips" id="mRange"><button data-v="0" aria-pressed="false">Өнөөдөр</button><button data-v="6" aria-pressed="false">7 хоног</button><button data-v="29" aria-pressed="true">30 хоног</button><button data-v="m" aria-pressed="false">Энэ сар</button><button data-v="89" aria-pressed="false">90 хоног</button></div>
+        <div style="display:flex;gap:8px;align-items:center"><input type="date" id="mFrom" aria-label="Эхлэх өдөр"><span>–</span><input type="date" id="mTo" aria-label="Дуусах өдөр"></div>
+      </div>
+      <div class="two">
+        <section class="pn" style="grid-column:1/-1;margin:0"><h2 id="chTitle"></h2><p class="cht-s" id="chSay"></p><div class="cht" id="chart"></div><div class="cht-x" id="chartX"></div><p class="lg"><span><i></i>Багц</span><span><i class="r"></i>Түрээс</span></p></section>
+        <section class="pn" style="grid-column:1/-1"><h2>Юунаас орсон бэ</h2><div id="mItems"></div></section>
+      </div>
+      <div class="rev">
+        <div class="rev-head">
+          <h2 style="margin:0">Орлогын задаргаа</h2>
+          <div class="seg" id="revSeg">
+            <button data-g="day" aria-pressed="true">Өдрөөр</button>
+            <button data-g="week" aria-pressed="false">7 хоногоор</button>
+            <button data-g="month" aria-pressed="false">Сараар</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Хугацаа</th><th>Төлбөрийн тоо</th><th>Багц</th><th>Түрээс</th><th>Нийт орлого</th><th></th></tr></thead>
+          <tbody id="revRows"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="tab-grants" hidden>
+      <div class="ad-h"><h1 data-h="grants"></h1><button type="button" class="btn primary" id="grantNew">+ Эрх олгох</button></div>
+      <p class="lead">Админ гараар олгосон эрхүүд. Шинээр олгохдоо хэрэглэгчээ хайж олоод «Эрх олгох» дарна.</p>
+      <div id="grantBox"></div>
+    </section>
+
+    <section id="tab-views" hidden><h1 data-h="views"></h1><div id="viewBox" style="margin-top:14px"></div></section>
+
+    <section id="tab-texts" hidden>
+      <h1 data-h="texts"></h1>
+      <p class="lead">Сайтын үгсийг эндээс солино. Бичээд өөр газар дарахад хадгалагдаж, сайт дээр шууд солигдоно. Хоосон орхивол анхны үг рүүгээ буцна.</p>
+      <div class="flt"><input class="find" id="tq" type="search" placeholder="Сайт дээр харсан үгээрээ хай" aria-label="Бичвэр хайх"></div>
+      <div class="chips" id="tGroups" style="margin-bottom:16px"></div>
+      <section class="pn"><h2 id="tTitle"></h2><div id="tBox"></div></section>
+    </section>
+
+    <section id="tab-menu" hidden>
+      <h1 data-h="menu"></h1>
+      <p class="lead">Сайтын цэсний нэр, дараалал, хаана харагдахыг тохируулна.</p>
+      <div id="menuBox"></div>
+    </section>
+
+    <section id="tab-layout" hidden>
+      <h1 data-h="layout"></h1>
+      <p class="lead">Нүүр хуудасны хэсгүүдийн дарааллыг сумаар солино, хэрэггүйг нь унтраана.</p>
+      <div id="layoutBox"></div>
+      <p class="hint">Слайдерт ямар кино гарахыг киногоо засахдаа «Нүүрний слайдерт онцлох» гэж сонгоно. 18+ кино слайдерт гардаггүй.</p>
+    </section>
+
+    <section id="tab-movies" hidden>
+      <h1 data-h="movies" style="margin-bottom:14px"></h1>
       <div class="toolbar">
         <input id="mq" type="search" placeholder="Кино, цуврал хайх…" aria-label="Хайх">
         <select id="mkind" aria-label="Төрөл" style="padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface)"><option value="">Бүгд</option><option value="movie">Кино</option><option value="series">Цуврал</option></select>
@@ -167,12 +293,13 @@ dialog::backdrop { background: #000c; }
     </section>
 
     <section id="tab-plans" hidden>
-      <div class="actions" style="margin-bottom:14px"><button class="btn primary" id="addPlan">+ Шинэ багц нэмэх</button></div>
+      <div class="ad-h"><h1 data-h="plans"></h1><button class="btn primary" id="addPlan">+ Шинэ багц нэмэх</button></div>
       <p class="hint" style="margin:0 0 14px">Төлбөр (QPay) холбогдоогүй үед багцууд сайт дээр "удахгүй" гэж харагдана. Багц = бүх кино, цувралыг тодорхой хугацаанд үзэх эрх. "Нэг кино түрээс" нь кино тус бүрийн түрээсийн суурь үнэ. Хуучин үнэ бөглөвөл сайт дээр зурсан үнээр харагдана.</p>
       <div class="plans" id="planCards"></div>
     </section>
 
     <section id="tab-users" hidden>
+      <h1 data-h="users" style="margin-bottom:14px"></h1>
       <div class="toolbar">
         <input id="uq" type="search" placeholder="Имэйл эсвэл утасны дугаараар хайх…" aria-label="Хэрэглэгч хайх">
       </div>
@@ -184,6 +311,7 @@ dialog::backdrop { background: #000c; }
     </section>
 
     <section id="tab-admins" hidden>
+      <h1 data-h="admins" style="margin-bottom:14px"></h1>
       <form class="toolbar" id="adminForm">
         <input id="aEmail" type="email" required placeholder="Шинэ админы Gmail хаяг…" aria-label="Админы имэйл" autocomplete="off">
         <button class="btn primary" id="aAdd">+ Админ нэмэх</button>
@@ -195,29 +323,8 @@ dialog::backdrop { background: #000c; }
       </table></div>
     </section>
 
-    <section id="tab-payments" hidden>
-      <div class="stats" id="payStats"></div>
-      <div class="rev">
-        <div class="rev-head">
-          <b>Орлогын задаргаа</b>
-          <div class="seg" id="revSeg">
-            <button data-g="day" aria-pressed="true">Өдрөөр</button>
-            <button data-g="week" aria-pressed="false">7 хоногоор</button>
-            <button data-g="month" aria-pressed="false">Сараар</button>
-          </div>
-        </div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Хугацаа</th><th>Төлбөрийн тоо</th><th>Багц</th><th>Түрээс</th><th>Нийт орлого</th><th></th></tr></thead>
-          <tbody id="revRows"></tbody>
-        </table></div>
-      </div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Огноо</th><th>Хэрэглэгч</th><th>Төрөл</th><th>Кино</th><th>Дүн</th><th>Төлөв</th></tr></thead>
-        <tbody id="payRows"></tbody>
-      </table></div>
-    </section>
+  </main>
   </div>
-</main>
 
 <dialog id="editDlg" aria-labelledby="eTitle">
   <form class="dlg" id="editForm" novalidate>
@@ -318,6 +425,7 @@ dialog::backdrop { background: #000c; }
 </dialog>
 
 <script src="config.js"></script>
+<script src="site.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (() => {
@@ -326,7 +434,9 @@ dialog::backdrop { background: #000c; }
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (n) => Number(n || 0).toLocaleString("en-US") + "₮";
-  const dt = (s) => s ? new Date(s).toLocaleString("mn-MN", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+  // Улаанбаатарын цагаар 2026.12.26 05:30 (зарим хөтөч монгол огноог 12/26/2026 гэж харуулдаг тул гараар)
+  const ub = (s) => new Date(new Date(s).getTime() + 8 * 3600e3).toISOString().replaceAll("-", ".").replace("T", " ");
+  const dt = (s) => s ? ub(s).slice(0, 16) : "—";
   // Зургийг оруулахаас өмнө жижигрүүлнэ (Supabase урсгал хэмнэх): WebP, боломжгүй бол JPEG
   async function shrinkImg(file, maxW) {
     try {
@@ -379,7 +489,7 @@ dialog::backdrop { background: #000c; }
   const CAT_TAGS = ["18+", "Хятад", "AI кино", "Адал явдалт", "Адал явдал", "Романтик", "Триллер", "Аймшиг", "Ази цуврал", "Түүхэн", "Драм", "Инээдмийн", "Тулаант", "Уран зөгнөлт", "Хүүхэд", "Баримтат"];
 
   function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; d.setAttribute("role", "status"); document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
-  function gate(title, text, showLogin) { $("#gate").hidden = false; $("#app").hidden = true; $("#gateTitle").textContent = title; $("#gateText").textContent = text || ""; $("#gateLogin").hidden = !showLogin; $("#gatePhone").hidden = !showLogin || !cfg.PHONE_LOGIN; }
+  function gate(title, text, showLogin) { $("#gate").hidden = false; $("#gateOut").hidden = showLogin; $("#app").hidden = true; $("#gateTitle").textContent = title; $("#gateText").textContent = text || ""; $("#gateLogin").hidden = !showLogin; $("#gatePhone").hidden = !showLogin || !cfg.PHONE_LOGIN; }
   let aPhone = "";
   const aMsg = (t, k = "") => { $("#aMsg").textContent = t; $("#aMsg").className = "msg " + k; };
   $("#aPhoneForm").addEventListener("submit", async (e) => {
@@ -399,28 +509,70 @@ dialog::backdrop { background: #000c; }
 
   // ---------- Нэвтрэлт ба эрх ----------
   $("#gateLogin").addEventListener("click", () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }));
-  $("#logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+  for (const b of [$("#logout"), $("#gateOut")]) b.addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
+  let startedFor = null;
   async function start() {
     const { data } = await sb.auth.getSession();
     const user = data.session?.user;
+    if (user && startedFor === user.id) return; // хуудас руу буцаж ирэхэд бичиж байсан зүйл устахгүй
+    startedFor = null;
     if (!user) return gate("Админ нэвтрэх", "Админ эрхтэй Google аккаунтаараа нэвтэрнэ үү.", true);
     $("#who").textContent = user.email || (user.phone ? "+" + user.phone : "");
-    $("#logout").hidden = false;
     const { data: isAdmin, error } = await sb.rpc("is_admin");
     if (error || !isAdmin) return gate("Эрх хүрэлцэхгүй", "Энэ аккаунтад админ эрх байхгүй байна.", false);
+    startedFor = user.id;
+    await MM.load(sb).catch(() => {});
     $("#gate").hidden = true; $("#app").hidden = false;
+    const h = location.hash.slice(1);
+    goTab(TABS.includes(h) ? h : "home");
     await Promise.all([loadMovies(), loadPlans()]);
   }
 
-  // ---------- Таб ----------
-  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", x === t));
-    ["movies", "plans", "payments", "users", "admins"].forEach((n) => ($("#tab-" + n).hidden = n !== t.dataset.tab));
-    if (t.dataset.tab === "payments") loadPayments();
-    if (t.dataset.tab === "users") loadUsers();
-    if (t.dataset.tab === "admins") loadAdmins();
-  }));
+  // ---------- Цэс ----------
+  const MM = window.MM, T = MM.T, E = (k) => esc(T(k));
+  const TABS = MM.NAV.flatMap(([, l]) => l);
+  let tab = "home", renaming = false;
+  const renInput = (k) => `<input data-ren="${k}" value="${E(k)}" maxlength="40" placeholder="${esc(MM.TX[k][2])}" aria-label="${esc(MM.TX[k][1])}" title="${esc(MM.TX[k][1])}">`;
+  function drawNav() {
+    $("#navItems").classList.toggle("ren", renaming);
+    $("#navItems").innerHTML = MM.NAV.map(([g, l]) => `<div>${renaming ? renInput("adm." + g) : `<small>${E("adm." + g)}</small>`}${l.map((k) => renaming ? renInput("adm." + k) : `<button type="button" data-tab="${k}"${tab === k ? ' aria-current="page"' : ""}>${E("adm." + k)}</button>`).join("")}</div>`).join("");
+    drawNames();
+  }
+  function drawNames() {
+    document.querySelectorAll("[data-h]").forEach((h) => (h.textContent = T("adm." + h.dataset.h)));
+    $("#navBtn span").textContent = T("adm." + tab);
+    $("#renBtn").textContent = renaming ? "Болсон" : "Цэсний нэр солих"; $("#renBtn").classList.toggle("primary", renaming);
+    document.title = `${T("adm." + tab)} — MimiDrama админ`;
+  }
+  const openNav = (on) => { $("#side").classList.toggle("open", on); $("#navBtn").setAttribute("aria-expanded", on); };
+  const LOAD = { home: () => loadHome(), orders: () => loadOrders(), money: () => loadMoney(), users: () => loadUsers(), grants: () => loadGrants(), views: () => loadViews(), texts: () => drawTexts(), menu: () => drawMenu(), layout: () => drawLayout(), admins: () => loadAdmins() };
+  function goTab(k) {
+    tab = k; TABS.forEach((n) => ($("#tab-" + n).hidden = n !== k));
+    history.replaceState(null, "", "#" + k); openNav(false); drawNav(); scrollTo(0, 0); LOAD[k]?.();
+  }
+  /** Нэр, цэс, нүүр хуудсыг хадгалаад шинэчлэгдсэн утгыг уншина */
+  async function saveSite(p, ok = "Хадгаллаа") {
+    const { error } = await sb.rpc("admin_site", { p });
+    if (error) { toast("Хадгалж чадсангүй: " + (/not admin/.test(error.message) ? "админ эрхээр нэвтэрнэ үү" : error.message)); return false; }
+    await MM.load(sb).catch(() => {}); try { localStorage.setItem("mm.site", JSON.stringify(MM.site)); } catch {}
+    toast(ok); return true;
+  }
+  const saveText = (k, v) => { v = v.trim(); return v === T(k) ? Promise.resolve(true) : saveSite({ texts: { [k]: v === MM.TX[k][2] ? "" : v } }); };
+  $("#navBtn").addEventListener("click", () => openNav(!$("#side").classList.contains("open")));
+  $("#renBtn").addEventListener("click", () => { renaming = !renaming; drawNav(); });
+  $("#navItems").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.ren) e.target.blur(); });
+  $("#navItems").addEventListener("change", async (e) => { const k = e.target.dataset.ren; if (!k) return; await saveText(k, e.target.value); e.target.value = T(k); renaming ? drawNames() : drawNav(); });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tab]"); if (b) { goTab(b.dataset.tab); return; }
+    if (!e.target.closest("#side")) openNav(false);
+    const u = e.target.closest("[data-user]"); if (u) openGrant({ id: u.dataset.user, label: u.dataset.label });
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openNav(false); });
+  const chips = (sel, on) => $(sel).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; document.querySelectorAll(sel + " button").forEach((x) => x.setAttribute("aria-pressed", x === b)); on(b.dataset.v); });
+  const failBox = (error) => `<p class="warn">Ачаалж чадсангүй: ${esc(error.message)}</p>`;
+  const userBtn = (id, label) => `<button type="button" class="lnk" data-user="${esc(id)}" data-label="${esc(label)}">${esc(label)}</button>`;
+  const short = (v) => (v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + " сая" : v >= 1000 ? Math.round(v / 1000) + " мян" : String(v));
 
   // ---------- Кинонууд ----------
   async function loadMovies() {
@@ -668,7 +820,7 @@ dialog::backdrop { background: #000c; }
   });
 
   // ---------- Хэрэглэгчид ба эрх олгох ----------
-  const dd = (s) => s ? new Date(s).toLocaleDateString("mn-MN", { year: "numeric", month: "2-digit", day: "2-digit" }) : "—";
+  const dd = (s) => s ? ub(s).slice(0, 10) : "—";
   let userTimer = null, grantUser = null;
   async function loadUsers() {
     const { data, error } = await sb.rpc("admin_users", { p_search: $("#uq").value.trim() || null, p_limit: 200 });
@@ -709,7 +861,7 @@ dialog::backdrop { background: #000c; }
     if (!confirm("Энэ эрхийг одоо цуцлах уу?")) return;
     const { error } = await sb.rpc("admin_revoke", { p_entitlement: +r.dataset.revoke });
     if (error) { toast("Цуцалж чадсангүй: " + error.message); return; }
-    toast("Эрх цуцлагдлаа"); loadGrantEnts(); loadUsers();
+    toast("Эрх цуцлагдлаа"); if (grantUser) loadGrantEnts(); LOAD[tab]?.();
   });
   $("#grantForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -722,7 +874,7 @@ dialog::backdrop { background: #000c; }
     $("#gSave").disabled = false;
     if (error) { msg.className = "msg err"; msg.textContent = "Олгож чадсангүй: " + error.message; return; }
     msg.className = "msg ok"; msg.textContent = `Эрх олгогдлоо: ${dd(data)} хүртэл.`;
-    toast("Эрх олгогдлоо"); loadGrantEnts(); loadUsers();
+    toast("Эрх олгогдлоо"); loadGrantEnts(); if (["users", "grants"].includes(tab)) LOAD[tab]();
   });
 
   // ---------- Админууд ----------
@@ -777,7 +929,7 @@ dialog::backdrop { background: #000c; }
           : `<label class="f">Хугацаа (хоног)<input name="days" type="number" min="1" step="1" value="${p.hours ? Math.round(p.hours / 24) : 30}" required></label>`}
         <label class="f">Эрэмбэ<input name="sort" type="number" step="1" value="${p.sort ?? 0}"></label>
       </div>
-      ${rent ? `<span class="hint">Кино тус бүр дээр өөр түрээсийн үнэ тавьж болно (Кинонууд таб).</span>` : `
+      ${rent ? `<span class="hint">Кино тус бүр дээр өөр түрээсийн үнэ тавьж болно (кино засах цонхонд).</span>` : `
       <label class="f">Шошго (заавал биш)<input name="badge" value="${esc(p.badge || "")}" maxlength="30" placeholder="Нээлтийн урамшуулал"></label>
       <label class="f">Тайлбар<textarea name="description" maxlength="200" placeholder="Бүх киног 30 хоног үзнэ">${esc(p.description || "")}</textarea></label>`}
       <div class="actions" style="justify-content:space-between;align-items:center">
@@ -830,7 +982,6 @@ dialog::backdrop { background: #000c; }
     toast("Хадгалагдлаа"); loadPlans();
   });
 
-  // ---------- Төлбөр ----------
   // ---------- Орлогын задаргаа (Улаанбаатарын цагаар) ----------
   let revDaily = [], revGroup = "day";
   const ymd = (d) => d.toISOString().slice(0, 10);
@@ -860,36 +1011,158 @@ dialog::backdrop { background: #000c; }
     renderRevenue();
   }));
 
-  async function loadPayments() {
-    const [{ data, error }, rev] = await Promise.all([sb.rpc("admin_payments", { p_limit: 300 }), sb.rpc("admin_revenue_daily")]);
-    if (error) { toast("Төлбөр ачаалж чадсангүй: " + error.message); return; }
-    const rows = data || [];
-    revDaily = rev.error ? [] : (rev.data || []);
-    if (rev.error) toast("Орлогын задаргаа ачаалж чадсангүй: " + rev.error.message);
-    const today = ubToday(), week = mondayOf(today), month = today.slice(0, 7);
-    const tot = (f) => revDaily.filter(f).reduce((s, r) => s + Number(r.total), 0);
-    const cntAll = revDaily.reduce((s, r) => s + r.cnt, 0);
-    $("#payStats").innerHTML = [
-      ["Өнөөдөр", fmt(tot((r) => String(r.day) === today))],
-      ["Энэ 7 хоног", fmt(tot((r) => String(r.day) >= week))],
-      ["Энэ сар", fmt(tot((r) => String(r.day).slice(0, 7) === month))],
-      ["Нийт орлого", fmt(tot(() => true))],
-      ["Амжилттай төлбөр", cntAll],
-      ["Хүлээгдэж буй", rows.filter((r) => r.status === "pending").length],
-    ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
-    renderRevenue();
-    $("#payRows").innerHTML = rows.length ? rows.map((r) => `
-      <tr>
-        <td class="num">${dt(r.paid_at || r.created_at)}</td>
-        <td>${esc(r.user_label)}</td>
-        <td>${r.movie_title ? "Түрээс" : "Багц"}</td>
-        <td>${esc(r.movie_title || "—")}</td>
-        <td class="num">${fmt(r.amount)}</td>
-        <td>${r.status === "paid" ? '<span class="pill ok">төлсөн</span>' : r.status === "pending" ? '<span class="pill warn">хүлээгдэж буй</span>' : '<span class="pill off">амжилтгүй</span>'}</td>
-      </tr>`).join("") : `<tr><td colspan="6" class="empty">Одоогоор төлбөр алга.</td></tr>`;
+  // ---------- Захиалга ----------
+  const ord = { q: "", type: "", status: "paid", off: 0 }; let ordTimer = null, ordSeq = 0;
+  const ST = { paid: '<span class="pill ok">төлсөн</span>', pending: '<span class="pill warn">төлөөгүй</span>', failed: '<span class="pill off">амжилтгүй</span>' };
+  const orderTable = (rows) => rows.length ? `<div class="table-wrap"><table><thead><tr><th>Хэзээ</th><th>Хэрэглэгч</th><th>Юу авсан</th><th class="n">Дүн</th><th>Төлөв</th><th>Эрх дуусах</th></tr></thead><tbody>${rows.map((r) => `
+      <tr><td class="num">${dt(r.paid_at || r.created_at)}</td><td>${userBtn(r.user_id, r.user_label)}</td>
+      <td><b>${esc(r.movie_title || r.plan_title || "")}</b><small>${r.movie_title ? "түрээс" : r.plan_scope === "adult" ? "18+ багц" : "багц"}</small></td>
+      <td class="n"><b>${fmt(r.amount)}</b></td><td>${ST[r.status] || ""}</td><td class="num">${r.expires_at ? (new Date(r.expires_at) > new Date() ? dd(r.expires_at) : "дууссан") : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">Ийм захиалга алга.</p>`;
+  async function loadOrders() {
+    const seq = ++ordSeq;
+    const { data, error } = await sb.rpc("admin_orders", { p_q: ord.q || null, p_status: ord.status || null, p_type: ord.type || null, p_off: ord.off });
+    if (seq !== ordSeq) return;
+    if (error) { $("#orderBox").innerHTML = failBox(error); return; }
+    $("#orderBox").innerHTML = (ord.status === "pending" ? `<p class="hint" style="margin:0 0 12px">QPay нэхэмжлэх үүсгээд төлөөгүй хүмүүс. Мөнгө орсон бол өөрөө «төлсөн» болдог.</p>` : "") + orderTable(data || []) + (ord.off || (data || []).length === 50 ? `<div class="pager"><button type="button" class="btn sm" data-ord="-50" ${ord.off ? "" : "disabled"}>Өмнөх</button><span class="hint">${ord.off + 1}–${ord.off + (data || []).length}</span><button type="button" class="btn sm" data-ord="50" ${(data || []).length === 50 ? "" : "disabled"}>Дараах</button></div>` : "");
+  }
+  $("#oq").addEventListener("input", () => { clearTimeout(ordTimer); ordTimer = setTimeout(() => { ord.q = $("#oq").value.trim(); ord.off = 0; loadOrders(); }, 300); });
+  chips("#oType", (v) => { ord.type = v; ord.off = 0; loadOrders(); }); chips("#oStatus", (v) => { ord.status = v; ord.off = 0; loadOrders(); });
+  $("#orderBox").addEventListener("click", (e) => { const b = e.target.closest("[data-ord]"); if (b) { ord.off = Math.max(0, ord.off + +b.dataset.ord); loadOrders(); scrollTo(0, 0); } });
+
+  // ---------- Тойм ----------
+  const DOW = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"], dow = (s) => DOW[new Date(s + "T00:00:00Z").getUTCDay()];
+  const dayMap = () => new Map(revDaily.map((r) => [String(r.day), { t: Number(r.total), s: Number(r.sub_total), r: Number(r.rent_total), n: r.cnt }]));
+  const daysOf = (from, to) => { const m = dayMap(), l = []; for (let d = from; d <= to && l.length < 1200; d = addDays(d, 1)) l.push({ d, ...(m.get(d) || { t: 0, s: 0, r: 0, n: 0 }) }); return l; };
+  const sumT = (l) => l.reduce((a, x) => a + x.t, 0);
+  async function loadDaily() { const { data, error } = await sb.rpc("admin_revenue_daily"); if (error) throw error; revDaily = data || []; }
+  async function loadHome() {
+    const [o, l, e] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_orders", { p_status: "paid" }), loadDaily().then(() => null, (x) => x)]);
+    const err = o.error || l.error || e; if (err) { $("#homeBox").innerHTML = failBox(err); return; }
+    const v = o.data, today = ubToday(), w = daysOf(addDays(today, -6), today), m = daysOf(addDays(today, -29), today), mx = Math.max(1, ...w.map((x) => x.t));
+    $("#homeBox").innerHTML = `<h1 style="margin-bottom:14px">Өнөөдөр ${fmt(w[6].t)}</h1>
+      ${v.no_video ? `<p class="warn">${v.no_video} кино бичлэггүй байгаа тул «${E("tag.soon")}» гэж харагдаж байна. <button type="button" class="lk" data-tab="movies">Киног харах</button></p>` : ""}
+      <div class="stats">${[["7 хоног", fmt(sumT(w))], ["30 хоног", fmt(sumT(m))], ["Хэрэглэгч", `${v.users.toLocaleString("en-US")}`, `өнөөдөр +${v.users_today}`], ["Багцтай хүн", v.subs.toLocaleString("en-US"), "одоо идэвхтэй"], ["Сайт дээрх кино", v.films, v.hidden ? `${v.hidden} нуусан` : ""]].map(([k, x, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${x}</div>${s ? `<small class="hint">${s}</small>` : ""}</div>`).join("")}</div>
+      <section class="pn"><h2>Сүүлийн 7 хоногийн орлого</h2><div class="bars" role="img" aria-label="${w.map((x) => `${x.d} ${fmt(x.t)}`).join(", ")}">${w.map((x) => `<div title="${fmt(x.t)}, ${x.n} төлбөр"><b>${short(x.t)}</b><i style="height:${Math.max(3, x.t / mx * 130).toFixed(0)}px"></i><span>${+x.d.slice(5, 7)}/${+x.d.slice(8)}</span></div>`).join("")}</div></section>
+      <section class="pn"><div class="ad-h"><h2>Сүүлийн төлбөрүүд</h2><button type="button" class="lk" data-tab="orders">Бүгдийг харах</button></div>${orderTable((l.data || []).slice(0, 10))}</section>`;
   }
 
-  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); toast("Нэвтрэлт гарсан байна (өөр табд гарсан байж магадгүй). Дахин нэвтэрнэ үү."); } if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") start(); });
+  // ---------- Орлого ----------
+  const rng = { k: "29", a: "", b: "" };
+  function pickRange(k) { const t = ubToday(); rng.k = k; rng.b = t; rng.a = k === "m" ? t.slice(0, 8) + "01" : addDays(t, -k); }
+  async function loadMoney() {
+    if (!rng.a) pickRange("29");
+    try { await loadDaily(); } catch (e) { $("#payStats").innerHTML = failBox(e); return; }
+    const today = ubToday(), week = mondayOf(today), month = today.slice(0, 7), tot = (f) => revDaily.filter(f).reduce((s, r) => s + Number(r.total), 0);
+    $("#payStats").innerHTML = [["Өнөөдөр", tot((r) => String(r.day) === today)], ["Энэ 7 хоног", tot((r) => String(r.day) >= week)], ["Энэ сар", tot((r) => String(r.day).slice(0, 7) === month)], ["Нийт орлого", tot(() => true)]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${fmt(v)}</div></div>`).join("");
+    renderRevenue(); drawRange();
+  }
+  async function drawRange() {
+    $("#mFrom").value = rng.a; $("#mTo").value = rng.b; $("#mFrom").max = rng.b; $("#mTo").min = rng.a; $("#mTo").max = ubToday();
+    document.querySelectorAll("#mRange button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === rng.k));
+    const l = daysOf(rng.a, rng.b), sum = sumT(l), n = l.reduce((a, x) => a + x.n, 0), mx = Math.max(1, ...l.map((x) => x.t));
+    const prev = sumT(daysOf(addDays(rng.a, -l.length), addDays(rng.a, -1))), ch = prev ? Math.round((sum - prev) / prev * 100) : null;
+    $("#chTitle").textContent = `Энэ хугацаанд ${fmt(sum)}`;
+    const say = `${n} төлбөр${n ? `, дунджаар ${fmt(Math.round(sum / n))}` : ""}${ch !== null ? `. Өмнөх ижил хугацаанаас ${ch > 0 ? "+" : ""}${ch}%` : ""}`;
+    $("#chSay").textContent = say; $("#chart").dataset.say = say;
+    $("#chart").innerHTML = l.map((x) => `<span tabindex="0" data-t="${x.d.replaceAll("-", ".")}, ${dow(x.d)}: ${fmt(x.t)}, ${x.n} төлбөр (багц ${fmt(x.s)}, түрээс ${fmt(x.r)})">${x.r ? `<u style="height:${(x.r / mx * 100).toFixed(1)}%"></u>` : ""}${x.s ? `<b style="height:${(x.s / mx * 100).toFixed(1)}%"></b>` : ""}</span>`).join("");
+    $("#chartX").innerHTML = `<span>${rng.a.replaceAll("-", ".")}</span><span>${rng.b.replaceAll("-", ".")}</span>`;
+    const key = rng.a + rng.b, { data, error } = await sb.rpc("admin_money_items", { p_from: rng.a, p_to: rng.b });
+    if (key !== rng.a + rng.b) return;
+    if (error) { $("#mItems").innerHTML = failBox(error); return; }
+    const top = Number(data?.[0]?.total) || 1;
+    $("#mItems").innerHTML = data?.length ? `<ol class="rank">${data.slice(0, 15).map((x) => `<li><span>${esc(x.title)}${x.is_plan ? ' <span class="pill">багц</span>' : ""}</span><b>${fmt(x.total)} <span class="hint">${x.cnt} удаа</span></b><i style="width:${(x.total / top * 100).toFixed(1)}%"></i></li>`).join("")}</ol>` : `<p class="hint">Энэ хугацаанд төлбөр ороогүй байна.</p>`;
+  }
+  chips("#mRange", (v) => { pickRange(v); drawRange(); });
+  for (const id of ["#mFrom", "#mTo"]) $(id).addEventListener("change", (e) => { if (!e.target.value) return; rng.k = ""; if (id === "#mFrom") rng.a = e.target.value; else rng.b = e.target.value; if (rng.a > rng.b) [rng.a, rng.b] = [rng.b, rng.a]; drawRange(); });
+  const chSay = (e) => { const b = e.target.closest?.("[data-t]"); $("#chSay").textContent = b ? b.dataset.t : $("#chart").dataset.say; };
+  for (const ev of ["mouseover", "focusin", "click"]) $("#chart").addEventListener(ev, chSay);
+  $("#chart").addEventListener("mouseleave", () => ($("#chSay").textContent = $("#chart").dataset.say));
+  $("#csvBtn").addEventListener("click", () => {
+    const rows = [["Өдөр", "Багц", "Түрээс", "Төлбөрийн тоо", "Нийт"], ...daysOf(rng.a, rng.b).map((x) => [x.d, x.s, x.r, x.n, x.t])];
+    const u = URL.createObjectURL(new Blob(["\ufeff" + rows.map((l) => l.join(",")).join("\r\n")], { type: "text/csv" })), a = document.createElement("a");
+    a.href = u; a.download = `mimidrama-orlogo-${rng.a}-${rng.b}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  });
+
+  // ---------- Гэрээт эрх ----------
+  $("#grantNew").addEventListener("click", () => { goTab("users"); $("#uq").focus(); });
+  async function loadGrants() {
+    const { data, error } = await sb.rpc("admin_grants"); if (error) { $("#grantBox").innerHTML = failBox(error); return; }
+    $("#grantBox").innerHTML = data?.length ? `<div class="table-wrap"><table><thead><tr><th>Хэзээ</th><th>Хэрэглэгч</th><th>Юу</th><th>Тэмдэглэл</th><th>Олгосон</th><th>Дуусах</th><th></th></tr></thead><tbody>${data.map((g) => { const on = new Date(g.expires_at) > new Date(); return `
+      <tr><td class="num">${dd(g.created_at)}</td><td>${userBtn(g.user_id, g.user_label)}</td><td><b>${esc(g.item || "")}</b></td><td>${esc(g.note || "")}</td><td>${esc(g.by_label)}</td><td class="num">${on ? dd(g.expires_at) : "дууссан"}</td><td>${on ? `<button type="button" class="btn sm danger" data-revoke="${g.id}">Цуцлах</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty">Гараар олгосон эрх алга.</p>`;
+  }
+
+  // ---------- Үзэлт ----------
+  const clock = (t) => { t = Math.floor(t || 0); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return h ? `${h} ц ${m} мин` : `${m} мин`; };
+  async function loadViews() {
+    const { data, error } = await sb.rpc("admin_views"); if (error) { $("#viewBox").innerHTML = failBox(error); return; }
+    const top = data.top || [], logs = data.logs || [];
+    $("#viewBox").innerHTML = `<div class="two"><section class="pn" style="grid-column:1/-1;margin:0"><h2>Хамгийн их үзэлттэй, сүүлийн 7 хоног</h2>${top.length ? `<ol class="rank">${top.map((x) => `<li><span>${esc(x.title)}</span><b>${x.n} хүн</b><i style="width:${(x.n / top[0].n * 100).toFixed(1)}%"></i></li>`).join("")}</ol>` : `<p class="hint">Одоогоор үзэлт алга.</p>`}</section>
+      <section class="pn" style="grid-column:1/-1"><h2>Хэн юу үзэж байна</h2>${logs.length ? `<div class="table-wrap"><table><thead><tr><th>Хэзээ</th><th>Хэрэглэгч</th><th>Кино</th><th>Хаана хүрсэн</th></tr></thead><tbody>${logs.map((l) => `<tr><td class="num">${dt(l.at)}</td><td>${userBtn(l.user_id, l.label)}</td><td><b>${esc(l.title)}</b>${l.number ? `<small>${l.season > 1 ? l.season + "-р улирал, " : ""}${l.number}-р анги</small>` : ""}</td><td class="num">${clock(l.pos)}${l.dur ? ` / ${clock(l.dur)}` : ""}</td></tr>`).join("")}</tbody></table></div><p class="hint" style="margin:32px 0 0">Дуустал нь үзсэн кино энэ жагсаалтаас гардаг, дээрх үзэлтэд тоологдоно.</p>` : `<p class="hint">Одоогоор үзэлт алга.</p>`}</section></div>`;
+  }
+
+  // ---------- Нэр, бичвэр ----------
+  let txG = 0; const TK = Object.keys(MM.TX);
+  function drawTexts() {
+    const q = $("#tq").value.trim().toLowerCase(), l = TK.filter((k) => q ? `${MM.TX[k][1]} ${T(k)} ${MM.TX[k][2]}`.toLowerCase().includes(q) : MM.TX[k][0] === txG);
+    $("#tGroups").hidden = !!q;
+    $("#tGroups").innerHTML = MM.GROUPS.map((g, i) => `<button type="button" data-g="${i}" aria-pressed="${i === txG}">${esc(g)}</button>`).join("");
+    $("#tTitle").textContent = q ? `Олдсон нь ${l.length}` : MM.GROUPS[txG];
+    $("#tBox").innerHTML = l.length ? `<div class="txg">${l.map((k) => { const long = MM.TX[k][2].length > 44; return `<div class="tx${long ? " w" : ""}"><span><label for="t-${k}">${esc(MM.TX[k][1])}</label>${MM.own(k) ? `<button type="button" class="lk" data-back="${k}">Анхных руу буцаах</button>` : ""}</span>${long ? `<textarea id="t-${k}" data-tk="${k}" rows="2" maxlength="600">${E(k)}</textarea>` : `<input id="t-${k}" data-tk="${k}" maxlength="200" value="${E(k)}">`}${MM.TX[k][2].includes("**") ? `<small class="hint">**хоёр од** хооронд бичсэн үг тод гарна</small>` : ""}</div>`; }).join("")}</div>`
+      : `<p class="hint">Ийм үг олдсонгүй. Киноны нэрийг «${E("adm.movies")}», багцын нэрийг «${E("adm.plans")}», цэсний нэрийг «${E("adm.menu")}» хэсгээс солино.</p>`;
+  }
+  $("#tq").addEventListener("input", drawTexts);
+  $("#tGroups").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) { txG = +b.dataset.g; drawTexts(); } });
+  $("#tBox").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) e.target.blur(); });
+  const afterText = (k) => { const el = document.getElementById("t-" + k); if (el) el.value = T(k); const box = el?.closest(".tx")?.querySelector("span"); if (box) { box.querySelector("[data-back]")?.remove(); if (MM.own(k)) box.insertAdjacentHTML("beforeend", `<button type="button" class="lk" data-back="${k}">Анхных руу буцаах</button>`); } drawNav(); };
+  $("#tBox").addEventListener("change", async (e) => { const k = e.target.dataset.tk; if (k) { await saveText(k, e.target.value); afterText(k); } });
+  $("#tBox").addEventListener("click", async (e) => { const b = e.target.closest("[data-back]"); if (b && await saveSite({ texts: { [b.dataset.back]: "" } }, "Анхны үг рүү буцаалаа")) afterText(b.dataset.back); });
+
+  // ---------- Сайтын цэс ----------
+  const IC = { up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>', down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>', x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' };
+  const mv = (i, n) => `<span class="mv"><button type="button" class="ib" data-mv="${i},-1" aria-label="Дээш" ${i ? "" : "disabled"}>${IC.up}</button><button type="button" class="ib" data-mv="${i},1" aria-label="Доош" ${i < n - 1 ? "" : "disabled"}>${IC.down}</button></span>`;
+  const swap = (l, i, d) => { const n = [...l]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n; };
+  let mDraft = null; const mBase = () => MM.fullMenu(MM.site.menu).map((m) => ({ ...m })), mDirty = () => mDraft && JSON.stringify(mDraft) !== JSON.stringify(mBase());
+  function drawMenu() {
+    if (!mDraft) mDraft = mBase();
+    const l = mDraft, tabs = l.filter((m) => m.tab).length;
+    $("#menuBox").innerHTML = `<div class="table-wrap"><table class="mnu"><thead><tr><th>Дараалал</th><th>Нэр, орох хуудас</th><th>Дээд цэс</th><th>Утасны доод цэс</th><th></th></tr></thead><tbody>${l.map((m, i) => `<tr>
+        <td>${mv(i, l.length)}</td><td><input type="text" data-mi="${i}" data-f="n" value="${esc(m.n)}" maxlength="40" aria-label="Цэсний нэр">${MM.GO[m.k] ? `<small style="margin-top:4px">${esc(MM.GO[m.k])}</small>` : `<input type="text" style="margin-top:6px" data-mi="${i}" data-f="url" value="${esc(m.url || "")}" placeholder="https://…" aria-label="Холбоос">`}</td>
+        <td class="sw" data-l="Дээд цэс"><input type="checkbox" role="switch" data-mi="${i}" data-f="top" ${m.top ? "checked" : ""} aria-label="${esc(m.n)}: дээд цэс"></td>
+        <td class="sw" data-l="Утасны доод цэс"><input type="checkbox" role="switch" data-mi="${i}" data-f="tab" ${m.tab ? "checked" : ""} ${!m.tab && tabs >= 5 ? "disabled" : ""} aria-label="${esc(m.n)}: утасны доод цэс"></td>
+        <td>${MM.GO[m.k] ? "" : `<button type="button" class="ib" data-mdel="${i}" aria-label="${esc(m.n)} устгах">${IC.x}</button>`}</td></tr>`).join("")}</tbody></table></div>
+      <p class="hint" style="margin:12px 0">Утасны доод цэсэнд 5 хүртэл товч багтана.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="mAdd">+ Холбоос нэмэх</button>${MM.site.menu ? `<button type="button" class="btn" id="mReset">Анхных руу буцаах</button>` : ""}</div>
+      <div class="savebar" id="mBar"><b>Хадгалаагүй өөрчлөлт байна</b><button type="button" class="btn" id="mCancel">Болих</button><button type="button" class="btn primary" id="mSave">Хадгалах</button></div>`;
+    $("#mBar").hidden = !mDirty();
+  }
+  $("#menuBox").addEventListener("input", (e) => { const { mi, f } = e.target.dataset; if (mi === undefined || e.target.type === "checkbox") return; mDraft[mi][f] = e.target.value; $("#mBar").hidden = !mDirty(); });
+  $("#menuBox").addEventListener("change", (e) => { const { mi, f } = e.target.dataset; if (e.target.type !== "checkbox") return; if (e.target.checked) mDraft[mi][f] = true; else delete mDraft[mi][f]; drawMenu(); });
+  $("#menuBox").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.mv) { const [i, d] = b.dataset.mv.split(",").map(Number); mDraft = swap(mDraft, i, d); drawMenu(); return; }
+    if (b.dataset.mdel) { mDraft.splice(+b.dataset.mdel, 1); drawMenu(); return; }
+    if (b.id === "mAdd") { mDraft.push({ k: "x" + Date.now().toString(36), n: "Шинэ холбоос", url: "https://", top: true }); drawMenu(); return; }
+    if (b.id === "mCancel") { mDraft = null; drawMenu(); return; }
+    if (b.id === "mReset") { if (confirm("Цэсийг анхны байдалд нь буцаах уу?") && await saveSite({ menu: null }, "Анхны цэс рүү буцаалаа")) { mDraft = null; drawMenu(); } return; }
+    if (b.id === "mSave") {
+      const l = mDraft.map((m) => ({ ...m, n: m.n.trim(), ...(m.url !== undefined ? { url: m.url.trim() } : {}) }));
+      const bad = l.find((m) => !m.n || (m.url !== undefined && !/^(https:\/\/[^\s"<>]+\.[^\s"<>]+|\/[^\s"<>]*)$/.test(m.url)));
+      if (bad) { toast(bad.n ? `«${bad.n}»: холбоос https:// -ээр эхэлнэ` : "Цэсний нэр хоосон байна"); return; }
+      b.disabled = true; if (await saveSite({ menu: l }, "Цэс солигдлоо")) { mDraft = null; drawMenu(); } else b.disabled = false;
+    }
+  });
+
+  // ---------- Нүүр хуудас ----------
+  let layBusy = false;
+  function drawLayout() {
+    const l = MM.fullLayout(MM.site.layout);
+    $("#layoutBox").innerHTML = `<ul class="lay">${l.map((p, i) => { const n = esc(MM.PARTS.find((x) => x.k === p.k).n); return `<li class="${p.on ? "" : "off"}">${mv(i, l.length)}<b>${n}</b><input type="checkbox" role="switch" data-li="${i}" ${p.on ? "checked" : ""} aria-label="${n} харуулах"></li>`; }).join("")}</ul>${MM.site.layout ? `<p><button type="button" class="lk" id="lReset">Анхны дараалал руу буцаах</button></p>` : ""}`;
+  }
+  const saveLayout = async (l, ok) => { if (layBusy) return; layBusy = true; await saveSite({ layout: l }, ok); layBusy = false; drawLayout(); };
+  $("#layoutBox").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "lReset") { saveLayout(null, "Анхны дараалал руу буцаалаа"); return; } if (b.dataset.mv) { const [i, d] = b.dataset.mv.split(",").map(Number); saveLayout(swap(MM.fullLayout(MM.site.layout), i, d)); } });
+  $("#layoutBox").addEventListener("change", (e) => { const i = e.target.dataset.li; if (i !== undefined) saveLayout(MM.fullLayout(MM.site.layout).map((p, k) => (k === +i ? { ...p, on: e.target.checked } : p))); });
+
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT" && startedFor) { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); toast("Нэвтрэлт гарсан байна (өөр табд гарсан байж магадгүй). Дахин нэвтэрнэ үү."); } if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") start(); });
   start();
 })();
 </script>

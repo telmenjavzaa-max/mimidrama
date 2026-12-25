@@ -59,9 +59,10 @@ header.top { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-i
 .brand { flex: 0 0 auto; display: flex; align-items: center; }
 .brand img { height: 34px; width: auto; display: block; }
 nav.main { display: flex; gap: 4px; margin-left: 8px; }
-nav.main button { border: 0; background: none; height: 36px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; gap: 7px; color: #d9d3e2; font-weight: 500; font-size: 14px; white-space: nowrap; }
-nav.main button svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
-nav.main button:hover { background: #ffffff0d; color: #fff; }
+nav.main.own { overflow-x: auto; scrollbar-width: none; }
+nav.main :is(button, a) { text-decoration: none; border: 0; background: none; height: 36px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; gap: 7px; color: #d9d3e2; font-weight: 500; font-size: 14px; white-space: nowrap; }
+nav.main :is(button, a) svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+nav.main :is(button, a):hover { background: #ffffff0d; color: #fff; }
 nav.main button[aria-current="page"] { background: linear-gradient(180deg, #ff2d5533, #ff2d5518); color: #fff; box-shadow: inset 0 0 0 1px #ff2d5555; }
 .spacer { flex: 1; }
 .search { position: relative; flex: 0 1 300px; min-width: 0; }
@@ -305,8 +306,8 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
 @media (max-width: 860px) {
   nav.main { display: none; }
   nav.mob { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: color-mix(in srgb, var(--bg-2) 94%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); justify-content: space-around; }
-  nav.mob button { border: 0; background: none; display: grid; justify-items: center; gap: 2px; font-size: 10.5px; color: var(--muted); padding: 4px 8px; min-width: 56px; }
-  nav.mob button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; }
+  nav.mob :is(button, a) { text-decoration: none; border: 0; background: none; display: grid; justify-items: center; gap: 2px; font-size: 10.5px; color: var(--muted); padding: 4px 8px; min-width: 56px; }
+  nav.mob :is(button, a) svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; }
   nav.mob button[aria-current="page"] { color: var(--red); }
   main { padding-bottom: 90px; }
   footer .wrap { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
@@ -348,7 +349,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     <span class="kz-glint"></span>
   </div>
   <img class="kz-word" src="img/logo-word.png" alt="">
-  <div class="kz-tag">Ази кино, цувралын ертөнц</div>
+  <div class="kz-tag" data-tx="splash.tag">Ази кино, цувралын ертөнц</div>
   <div class="bar2"><i></i></div>
 </div>
 <script>
@@ -369,7 +370,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
       </nav>
       <span class="spacer"></span>
       <label class="search">
-        <input id="q" type="search" placeholder="Кино, цуврал хайх..." aria-label="Кино, цуврал хайх" autocomplete="off">
+        <input id="q" type="search" placeholder="Кино, цуврал хайх..." data-txp="search.ph" aria-label="Кино, цуврал хайх" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </label>
       <button class="icon-btn" id="bellBtn" aria-label="Мэдэгдэл"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
@@ -381,8 +382,8 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     <div class="who" id="who"></div>
     <div class="access" id="access" hidden></div>
     <a href="admin.html" id="adminLink" hidden>⚙️ Админ самбар</a>
-    <button data-view="favs">★ Миний жагсаалт</button>
-    <button id="menuPlans">Багц сонгох</button>
+    <button data-view="favs">★ <span data-tx="row.favs">Миний жагсаалт</span></button>
+    <button id="menuPlans" data-tx="plan.h">Багц сонгох</button>
     <button id="logoutBtn">Гарах</button>
   </div>
 </header>
@@ -400,10 +401,10 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     <section class="promo" id="promo" hidden>
       <svg class="pop" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 26h36l-5 32H19z" fill="#e0123f"/><path d="M20 26l3 32M32 26v32M44 26l-3 32" stroke="#fff" stroke-width="4" opacity=".9"/><circle cx="20" cy="22" r="7" fill="#fff2d6"/><circle cx="30" cy="17" r="8" fill="#fff8e8"/><circle cx="41" cy="20" r="7" fill="#ffefcc"/><circle cx="47" cy="25" r="5" fill="#fff2d6"/><circle cx="16" cy="27" r="5" fill="#ffefcc"/><circle cx="35" cy="24" r="6" fill="#fff8e8"/></svg>
       <div class="txt">
-        <h3><svg viewBox="0 0 24 24"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>Багцаар үзээд илүү олон киног хязгааргүй үзээрэй!</h3>
-        <ul><li>Шинэ кино, цуврал тогтмол нэмэгдэнэ</li><li>Өндөр чанар</li><li>Бүх төхөөрөмж дээр</li></ul>
+        <h3><svg viewBox="0 0 24 24"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg><span data-tx="promo.h">Багцаар үзээд илүү олон киног хязгааргүй үзээрэй!</span></h3>
+        <ul><li><span data-tx="promo.1">Шинэ кино, цуврал тогтмол нэмэгдэнэ</span></li><li><span data-tx="promo.2">Өндөр чанар</span></li><li><span data-tx="promo.3">Бүх төхөөрөмж дээр</span></li></ul>
       </div>
-      <button class="btn primary" id="promoBtn">Багц сонгох</button>
+      <button class="btn primary" id="promoBtn" data-tx="promo.btn">Багц сонгох</button>
     </section>
   </div>
 
@@ -436,19 +437,19 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
   <div class="wrap">
     <div>
       <img src="img/logo-header.png" alt="MimiDrama" width="135" height="32">
-      <p style="margin-top:10px">Шинэ кино, цувралыг хаанаас ч, хэзээ ч.</p>
+      <p style="margin-top:10px" data-tx="foot.tag">Шинэ кино, цувралыг хаанаас ч, хэзээ ч.</p>
     </div>
     <div>
-      <h4>Үзэх</h4>
-      <p><a href="#" data-view="new">Шинээр нэмэгдсэн</a></p>
-      <p><a href="#" data-view="series">Цуврал</a></p>
-      <p><a href="#" data-view="top">Топ үзэлттэй</a></p>
+      <h4 data-tx="foot.h1">Үзэх</h4>
+      <p><a href="#" data-view="new" data-tx="foot.new">Шинээр нэмэгдсэн</a></p>
+      <p><a href="#" data-view="series" data-tx="foot.series">Цуврал</a></p>
+      <p><a href="#" data-view="top" data-tx="foot.top">Топ үзэлттэй</a></p>
     </div>
     <div>
-      <h4>Холбоо барих</h4>
-      <p><a id="fbLink" target="_blank" rel="noopener">Facebook пэйж</a></p>
+      <h4 data-tx="foot.h2">Холбоо барих</h4>
+      <p><a id="fbLink" target="_blank" rel="noopener" data-tx="foot.fb">Facebook пэйж</a></p>
     </div>
-    <div class="fine">© <span id="yr">2026</span> MimiDrama · <a href="privacy.html">Нууцлалын бодлого</a></div>
+    <div class="fine">© <span id="yr">2026</span> MimiDrama · <a href="privacy.html" data-tx="foot.privacy">Нууцлалын бодлого</a></div>
   </div>
 </footer>
 
@@ -460,23 +461,23 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
 <dialog id="ageDlg" aria-labelledby="ageTitle">
   <div class="age">
     <div class="ring" aria-hidden="true">18+</div>
-    <h2 id="ageTitle">Та 18 нас хүрсэн үү?</h2>
-    <p>Энэ контент зөвхөн <b>18 ба түүнээс дээш</b> насны хүнд зориулагдсан. Үргэлжлүүлснээр та 18 нас хүрсэн гэдгээ баталж байна.</p>
-    <div class="row"><button class="btn" type="button" id="ageNo">Үгүй</button><button class="btn primary" type="button" id="ageYes">Тийм, 18+ нас</button></div>
+    <h2 id="ageTitle" data-tx="age.h">Та 18 нас хүрсэн үү?</h2>
+    <p data-tx="age.p">Энэ контент зөвхөн <b>18 ба түүнээс дээш</b> насны хүнд зориулагдсан. Үргэлжлүүлснээр та 18 нас хүрсэн гэдгээ баталж байна.</p>
+    <div class="row"><button class="btn" type="button" id="ageNo" data-tx="age.no">Үгүй</button><button class="btn primary" type="button" id="ageYes" data-tx="age.yes">Тийм, 18+ нас</button></div>
   </div>
 </dialog>
 
 <dialog id="authDlg" aria-labelledby="aTitle">
   <div class="auth">
     <img class="logo" src="img/logo-header.png" alt="MimiDrama">
-    <h2 id="aTitle">Нэвтрэх</h2>
+    <h2 id="aTitle" data-tx="auth.h">Нэвтрэх</h2>
     <p class="note" id="authHint">Кино үзэхийн тулд нэвтэрнэ үү.</p>
     <button class="btn wide" type="button" id="googleBtn">
       <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-      Google-ээр нэвтрэх
+      <span data-tx="auth.google">Google-ээр нэвтрэх</span>
     </button>
     <div id="phoneBlock">
-      <div class="or">эсвэл утсаар</div>
+      <div class="or"><span data-tx="auth.or">эсвэл утсаар</span></div>
       <form id="phoneForm" novalidate style="margin-top:14px">
         <label for="phone">Утасны дугаар
           <span class="phone-row"><span class="cc">+976</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="9911 2233" maxlength="9"></span>
@@ -537,6 +538,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
 </dialog>
 
 <script src="config.js"></script>
+<script src="site.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (() => {
@@ -554,6 +556,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MM = window.MM, T = MM.T, E = (k) => esc(T(k));
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -574,17 +577,21 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    crown: '<path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/>',
+    link: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   };
   const CATS = [
-    { key: "new", label: "Шинээр нэмэгдсэн", icon: "fire", c: "#ff4d4d" },
-    { key: "Хятад", label: "Хятад кино", icon: "lotus", c: "#d946ef" },
-    { key: "AI кино", label: "AI кино", icon: "spark", c: "#22d3ee" },
-    { key: "Адал явдалт", label: "Адал явдалт", icon: "compass", c: "#a855f7" },
-    { key: "18+", label: "18+", icon: "mask", c: "#f43f5e" },
-    { key: "movie", label: "Бүх кино", icon: "film", c: "#f59e0b" },
-    { key: "series", label: "Цуврал", icon: "tv", c: "#3b82f6" },
-    { key: "all", label: "Бүх ангилал", icon: "grid", c: "#38bdf8" },
-  ];
+    { key: "new", tx: "cat.new", icon: "fire", c: "#ff4d4d" },
+    { key: "Хятад", tx: "cat.cn", icon: "lotus", c: "#d946ef" },
+    { key: "AI кино", tx: "cat.ai", icon: "spark", c: "#22d3ee" },
+    { key: "Адал явдалт", tx: "cat.adv", icon: "compass", c: "#a855f7" },
+    { key: "18+", tx: "cat.18", icon: "mask", c: "#f43f5e" },
+    { key: "movie", tx: "cat.movie", icon: "film", c: "#f59e0b" },
+    { key: "series", tx: "cat.series", icon: "tv", c: "#3b82f6" },
+    { key: "all", tx: "cat.all", icon: "grid", c: "#38bdf8" },
+  ].map((c) => Object.defineProperty({ ...c }, "label", { get: () => T(c.tx) }));
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
   const tagsOf = (m) => [m.genre, ...(m.tags || [])].filter(Boolean);
   // ---------- 18+ насны баталгаажуулалт ----------
@@ -618,7 +625,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
   const meta = (m) => [m.year, m.kind === "series" ? (m.ep_count ? `${m.ep_count} анги` : "Цуврал") : (m.runtime ? dur(m.runtime) : "")].filter(Boolean).join(" · ");
   const playIc = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';
   function posterHTML(m, withBadges = true, priority = false) {
-    const badge = !withBadges ? "" : !m.has_video ? `<span class="badge soon">Удахгүй</span>` : isNew(m) ? `<span class="badge">Шинэ</span>` : "";
+    const badge = !withBadges ? "" : !m.has_video ? `<span class="badge soon">${E("tag.soon")}</span>` : isNew(m) ? `<span class="badge">${E("tag.new")}</span>` : "";
     return `<div class="poster${is18(m) && !ageConfirmed() ? " locked" : ""}" style="--h1:${+m.hue1 || 340};--h2:${+m.hue2 || 260}">
       ${is18(m) ? `<span class="badge adult">18+</span>` : ""}
       <div class="p-title">${esc(m.title)}</div>
@@ -629,7 +636,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     </div>`;
   }
   const cardHTML = (m) => `<button class="card" data-open="${m.id}" aria-label="${esc(m.title)}">${posterHTML(m)}<div class="name">${esc(m.title)}</div></button>`;
-  const trailerHTML = (m) => `<button class="card" data-trailer="${m.id}" aria-label="${esc(m.title)} — трейлер">${posterHTML(m, false).replace(/<\/div>\s*$/, `<span class="badge">▶ Трейлер</span><div class="play"><i>${playIc}</i></div></div>`)}<div class="name">${esc(m.title)}</div></button>`;
+  const trailerHTML = (m) => `<button class="card" data-trailer="${m.id}" aria-label="${esc(m.title)} — трейлер">${posterHTML(m, false).replace(/<\/div>\s*$/, `<span class="badge">▶ ${E("b.trailer")}</span><div class="play"><i>${playIc}</i></div></div>`)}<div class="name">${esc(m.title)}</div></button>`;
   const topHTML = (m, i) => `<div class="topcard"><span class="num" aria-hidden="true">${i + 1}</span>${cardHTML(m)}</div>`;
   const resumeHTML = (m) => {
     const r = state.progress.get(m.id) || {};
@@ -676,7 +683,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
   }
   function renderHero() {
     const items = heroItems();
-    $("#hero").hidden = !items.length;
+    $("#hero").hidden = !items.length || !partOn("hero");
     if (!items.length) return;
     if (state.hero >= items.length) state.hero = 0;
     $("#slides").innerHTML = items.map((m, i) => {
@@ -694,8 +701,8 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
           <h2>${esc(m.title)}</h2>
           <div class="chips-mini">${tagsOf(m).slice(0, 3).map((t) => `<span>${esc(t)}</span>`).join("")}${m.age_rating ? `<span>${esc(m.age_rating)}</span>` : ""}</div>
           <div class="go">
-            ${m.has_video ? `<button class="btn primary" data-play="${m.id}" tabindex="${ti}">${playIc.replace("<svg", '<svg fill="currentColor"')} Одоо үзэх</button>` : ""}
-            <button class="btn glass" data-open="${m.id}" tabindex="${ti}">ⓘ Дэлгэрэнгүй</button>
+            ${m.has_video ? `<button class="btn primary" data-play="${m.id}" tabindex="${ti}">${playIc.replace("<svg", '<svg fill="currentColor"')} ${E("b.play")}</button>` : ""}
+            <button class="btn glass" data-open="${m.id}" tabindex="${ti}">ⓘ ${E("b.info")}</button>
           </div>
         </div></div>`;
     }).join("");
@@ -714,33 +721,67 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     $("#cats").innerHTML = CATS.map((c) => `<button class="cat" data-cat="${esc(c.key)}" style="--c:${c.c}"><span class="ic" style="background:${c.c}22">${svg(c.icon)}</span>${esc(c.label)}</button>`).join("");
     $("#catMenu").innerHTML = CATS.map((c) => `<button data-cat="${esc(c.key)}">${esc(c.label)}</button>`).join("");
   }
+  // ---------- Админаас солигдсон нэр, цэс (юу ч солиогүй бол HTML доторх анхных нь хэвээр) ----------
+  const NAV_IC = { home: "home", series: "tv", cat: "grid", new: "fire", top: "star", favs: "heart", movie: "film", adult: "mask", plans: "crown" };
+  let menuOwn = false;
+  function applyMenu() {
+    if (!MM.site.menu && !menuOwn) return;
+    menuOwn = true;
+    const list = MM.fullMenu(MM.site.menu).filter((m) => !m.url || /^(https:\/\/|\/)/.test(m.url));
+    const item = (m, tab) => {
+      const in_ = svg(NAV_IC[m.k] || "link") + esc(m.n);
+      if (m.url) return `<a href="${esc(m.url)}"${m.url[0] === "/" ? "" : ' target="_blank" rel="noopener"'}>${in_}</a>`;
+      if (m.k === "cat") return tab ? `<button data-view="all">${in_}</button>` : `<button id="catBtn" aria-haspopup="true">${in_} ▾</button>`;
+      if (m.k === "movie" || m.k === "adult") return `<button data-cat="${m.k === "adult" ? "18+" : "movie"}">${in_}</button>`;
+      if (m.k === "plans") return `<button data-plans>${in_}</button>`;
+      return `<button data-view="${esc(m.k)}">${in_}</button>`;
+    };
+    const top = $("nav.main"); top.classList.add("own");
+    top.innerHTML = list.filter((m) => m.top).map((m) => item(m, false)).join("");
+    $("nav.mob").innerHTML = list.filter((m) => m.tab).slice(0, 5).map((m) => item(m, true)).join("");
+  }
+  function applySite() {
+    document.querySelectorAll("[data-tx]").forEach((el) => { const k = el.dataset.tx; if (MM.own(k) || el.dataset.o) { el.innerHTML = MM.rich(k); el.dataset.o = "1"; } });
+    document.querySelectorAll("[data-txp]").forEach((el) => { const k = el.dataset.txp; if (MM.own(k) || el.dataset.o) { el.placeholder = T(k); el.dataset.o = "1"; } });
+    applyMenu(); renderCats();
+  }
+  async function loadSite() {
+    const before = JSON.stringify(MM.site);
+    if (!(await MM.load(sb).catch(() => false))) return;
+    if (JSON.stringify(MM.site) !== before) applySite();
+    store.set("mm.site", MM.site);
+  }
+
   function rowHTML(title, list, more, kind = "") {
     if (!list.length) return "";
     const items = kind === "top" ? list.map(topHTML) : kind === "resume" ? list.map(resumeHTML) : kind === "trailer" ? list.map(trailerHTML) : list.map(cardHTML);
-    return `<section class="row"><div class="row-head"><h3>${esc(title)}</h3>${more ? `<button data-more="${esc(more)}">Бүгдийг үзэх ›</button>` : ""}</div>
+    return `<section class="row"><div class="row-head"><h3>${esc(title)}</h3>${more ? `<button data-more="${esc(more)}">${E("row.more")} ›</button>` : ""}</div>
       <div class="track-wrap"><button class="arrow l" data-scroll="-1" aria-label="Зүүн">‹</button><div class="track${kind === "top" ? " top" : ""}">${items.join("")}</div><button class="arrow r" data-scroll="1" aria-label="Баруун">›</button></div></section>`;
   }
+  const partOn = (k) => !MM.site.layout || MM.fullLayout(MM.site.layout).some((p) => p.k === k && p.on);
+  let movedParts = false; // админ дарааллыг сольсон үед л слайдер, ангиллын товчийг зөөнө
   function renderRows() {
-    $("#homeView").appendChild($("#promo")); // дахин зурахад баннер устахгүй
-    const all = state.movies;
+    const home = $("#homeView"), box = { hero: $("#hero"), cats: $("#cats"), promo: $("#promo") }, own = !!MM.site.layout;
+    home.appendChild(box.promo); // дахин зурахад баннер устахгүй
+    if (movedParts || own) { home.prepend(box.hero, box.cats); movedParts = own; }
+    const all = state.movies, slot = (k) => `<div data-slot="${k}"></div>`;
     const cont = [...state.progress.values()].map((r) => all.find((m) => m.id === r.movie_id)).filter((m) => m && m.has_video);
-    let html = cont.length ? rowHTML("Үргэлжлүүлж үзэх", cont, null, "resume") : "";
-    html += rowHTML("Шинээр нэмэгдсэн", [...all].sort(byNew).slice(0, 20), "new");
-    html += rowHTML("Трейлер", all.filter((m) => m.trailer_url).sort(byNew).slice(0, 20), null, "trailer");
-    const top = [...all].filter((m) => m.views > 0).sort(byTop).slice(0, 10);
-    html += rowHTML("Топ үзэлттэй", top.length >= 3 ? top : [...all].sort(byTop).slice(0, 10), "top", "top");
-    html += '<div id="promoSlot"></div>';
-    html += rowHTML("Цуврал", all.filter((m) => m.kind === "series").sort(byNew), "series");
-    if (state.user && state.favs.size) html += rowHTML("Миний жагсаалт", all.filter((m) => state.favs.has(m.id)), "favs");
-    CATS.filter((c) => !["new", "series", "all"].includes(c.key)).forEach((c) => {
-      const l = all.filter((m) => matchCat(m, c.key)); if (l.length >= 3) html += rowHTML(c.label, l.sort(byNew), "cat:" + c.key);
-    });
-    if (!all.length) html = `<div class="empty" style="margin-top:30px">Удахгүй шинэ кино, цуврал нэмэгдэнэ.</div><div id="promoSlot"></div>`;
-    $("#rows").innerHTML = html;
-    const promo = $("#promo"); promo.hidden = !subPlans().length;
-    const slot = $("#promoSlot"); if (slot) slot.replaceWith(promo);
+    const R = {
+      hero: () => (own ? slot("hero") : ""), cats: () => (own ? slot("cats") : ""), promo: () => slot("promo"),
+      resume: () => (cont.length ? rowHTML(T("row.resume"), cont, null, "resume") : ""),
+      new: () => rowHTML(T("row.new"), [...all].sort(byNew).slice(0, 20), "new"),
+      trailer: () => rowHTML(T("row.trailer"), all.filter((m) => m.trailer_url).sort(byNew).slice(0, 20), null, "trailer"),
+      top: () => rowHTML(T("row.top"), [...all].sort(byTop).slice(0, 10), "top", "top"),
+      series: () => rowHTML(T("row.series"), all.filter((m) => m.kind === "series").sort(byNew), "series"),
+      favs: () => (state.user && state.favs.size ? rowHTML(T("row.favs"), all.filter((m) => state.favs.has(m.id)), "favs") : ""),
+      genres: () => CATS.filter((c) => !["new", "series", "all"].includes(c.key)).map((c) => { const l = all.filter((m) => matchCat(m, c.key)); return l.length >= 3 ? rowHTML(c.label, l.sort(byNew), "cat:" + c.key) : ""; }).join(""),
+    };
+    const parts = MM.fullLayout(MM.site.layout).filter((p) => p.on).map((p) => p.k);
+    $("#rows").innerHTML = all.length ? parts.map((k) => R[k]()).join("") : `<div class="empty" style="margin-top:30px">Удахгүй шинэ кино, цуврал нэмэгдэнэ.</div>${slot("promo")}`;
+    box.promo.hidden = !partOn("promo") || !subPlans().length; box.cats.hidden = !partOn("cats");
+    document.querySelectorAll("#rows [data-slot]").forEach((el) => el.replaceWith(box[el.dataset.slot]));
   }
-  const VIEWS = { all: "Бүх кино", new: "Шинээр нэмэгдсэн", series: "Цуврал", top: "Топ үзэлттэй", favs: "Миний жагсаалт" };
+  const VIEWS = { all: "view.all", new: "row.new", series: "row.series", top: "row.top", favs: "row.favs" };
   function visible() {
     const q = norm(state.q.trim());
     let list = state.movies.filter((m) =>
@@ -754,18 +795,19 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
   }
   function renderBrowse() {
     const catLabel = CATS.find((c) => c.key === state.cat && !["all"].includes(c.key))?.label;
-    $("#browseTitle").textContent = state.q.trim() ? `“${state.q.trim()}” хайлт` : catLabel && state.view === "all" ? catLabel : VIEWS[state.view] || "Бүх кино";
+    $("#browseTitle").textContent = state.q.trim() ? `“${state.q.trim()}” хайлт` : catLabel && state.view === "all" ? catLabel : T(VIEWS[state.view] || "view.all");
     const chips = [{ key: "all", label: "Бүгд" }, { key: "movie", label: "Кино" }, ...CATS.filter((c) => !["all", "new"].includes(c.key))];
     $("#genres").innerHTML = chips.map((c) => `<button class="chip" data-chip="${esc(c.key)}" aria-pressed="${c.key === state.cat}">${esc(c.label)}</button>`).join("");
     const list = visible();
     $("#count").textContent = `${list.length} гарчиг`;
-    $("#grid").innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="empty">${state.view === "favs" ? "Жагсаалт хоосон байна. Кино нээгээд ☆ товчийг дарна уу." : "Тохирох кино олдсонгүй."}</div>`;
+    $("#grid").innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="empty">${state.view === "favs" ? "Жагсаалт хоосон байна. Кино нээгээд ☆ товчийг дарна уу." : E("none")}</div>`;
   }
   function render() {
     const home = state.view === "home" && !state.q.trim();
     $("#homeView").hidden = !home; $("#browseView").hidden = home;
     const cur = home ? "home" : state.view;
     document.querySelectorAll("nav [data-view]").forEach((b) => b.dataset.view === cur ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    document.querySelectorAll("nav [data-cat]").forEach((b) => !home && state.view === "all" && b.dataset.cat === state.cat ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     if (home) { renderHero(); renderRows(); } else renderBrowse();
     renderUser();
   }
@@ -798,11 +840,11 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     const firstEp = eps[0];
     const resumeAt = pr && pr.position_sec > 20 ? pr.position_sec : 0;
     let mainBtn = "";
-    if (!m.has_video) mainBtn = `<button class="btn primary" disabled>Удахгүй нэмэгдэнэ</button>`;
+    if (!m.has_video) mainBtn = `<button class="btn primary" disabled>${E("b.soon")}</button>`;
     else if (m.kind === "series") {
       const ep = curEp || firstEp;
-      if (ep) mainBtn = `<button class="btn primary" data-playep="${ep.id}">${playIc.replace("<svg", '<svg fill="currentColor"')} ${curEp ? "Үргэлжлүүлэх" : "Үзэх"} · ${ep.season > 1 ? ep.season + "-р улирал, " : ""}${ep.number}-р анги</button>`;
-    } else mainBtn = `<button class="btn primary" data-play="${m.id}">${playIc.replace("<svg", '<svg fill="currentColor"')} ${resumeAt ? "Үргэлжлүүлэх · " + clock(resumeAt) : "Одоо үзэх"}</button>`;
+      if (ep) mainBtn = `<button class="btn primary" data-playep="${ep.id}">${playIc.replace("<svg", '<svg fill="currentColor"')} ${curEp ? E("b.resume") : "Үзэх"} · ${ep.season > 1 ? ep.season + "-р улирал, " : ""}${ep.number}-р анги</button>`;
+    } else mainBtn = `<button class="btn primary" data-play="${m.id}">${playIc.replace("<svg", '<svg fill="currentColor"')} ${resumeAt ? E("b.resume") + " · " + clock(resumeAt) : E("b.play")}</button>`;
     const epList = eps.filter((e) => e.season === selSeason).map((e) => {
       const isCur = playing?.episode?.id === e.id, seen = pr?.episode_id === e.id;
       return `<button class="ep${isCur ? " cur" : ""}" data-playep="${e.id}"><span class="n">${e.number}</span><span style="min-width:0"><span class="t">${esc(e.title || `${e.number}-р анги`)}</span><span class="s">${e.runtime ? dur(e.runtime) : ""}</span></span><span class="r${seen ? " pg" : ""}">${isCur ? "Тоглож байна" : seen ? "Үргэлжлүүлэх" : "▶"}</span></button>`;
@@ -810,7 +852,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     $("#movieBody").innerHTML = `
       ${playing ? `<div class="player" id="playerBox"></div>
         <div class="now-playing"><span><b>${esc(m.title)}</b>${playing.trailer ? " · Трейлер" : ""}${playing.episode ? ` · ${playing.episode.season > 1 ? playing.episode.season + "-р улирал, " : ""}${playing.episode.number}-р анги` : ""}</span>
-        ${playing.next ? `<button class="btn" data-playep="${playing.next.id}">Дараагийн анги ›</button>` : ""}</div>`
+        ${playing.next ? `<button class="btn" data-playep="${playing.next.id}">${E("b.next")} ›</button>` : ""}</div>`
         : `<div class="d-hero" style="${m.backdrop_url || m.poster_url ? `background-image:url('${esc(m.backdrop_url || m.poster_url)}')` : ""}"></div>`}
       ${playing ? "" : `<div class="d-head">${posterHTML(m, false)}<div style="min-width:0">
           <h2 id="dTitle">${esc(m.title)}</h2>
@@ -819,7 +861,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
       <div class="d-body">
         ${playing ? `<h2 id="dTitle" class="sec-title">${esc(m.title)}</h2>` : ""}
         ${m.description ? `<p>${esc(m.description)}</p>` : ""}
-        <div class="actions">${playing ? "" : mainBtn}${!playing && m.trailer_url ? `<button class="btn" data-trailer="${m.id}">▶ Трейлер</button>` : ""}${playing?.trailer && m.has_video ? `<button class="btn primary" data-play="${m.id}">${playIc.replace("<svg", '<svg fill="currentColor"')} Бүтэн киног үзэх</button>` : ""}<button class="btn" data-fav="${m.id}">${state.favs.has(m.id) ? "★ Жагсаалтаас хасах" : "☆ Миний жагсаалтад"}</button></div>
+        <div class="actions">${playing ? "" : mainBtn}${!playing && m.trailer_url ? `<button class="btn" data-trailer="${m.id}">▶ ${E("b.trailer")}</button>` : ""}${playing?.trailer && m.has_video ? `<button class="btn primary" data-play="${m.id}">${playIc.replace("<svg", '<svg fill="currentColor"')} Бүтэн киног үзэх</button>` : ""}<button class="btn" data-fav="${m.id}">${state.favs.has(m.id) ? "★ Жагсаалтаас хасах" : "☆ Миний жагсаалтад"}</button></div>
         ${m.kind === "series" ? `<div style="display:grid;gap:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 class="sec-title">Ангиуд</h3>
           ${seasons.length > 1 ? `<div class="seasons">${seasons.map((s) => `<button class="chip" data-season="${s}" aria-pressed="${s === selSeason}">${s}-р улирал</button>`).join("")}</div>` : ""}</div>
@@ -940,11 +982,11 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
       if (ep) return playEpisode(ep.id, id);
       return openMovie(id);
     }
-    if (!state.user) { state.pendingPlay = { id }; openAuth("Кино үзэхийн тулд нэвтэрнэ үү."); return; }
+    if (!state.user) { state.pendingPlay = { id }; openAuth(); return; }
     const { data } = await sb.from("movie_videos").select("video_url").eq("movie_id", id).maybeSingle();
     if (!data?.video_url) return openPaywall(m);
     if (desktopBlocked(id)) return;
-    sb.rpc("record_view", { p_movie: id });
+    sb.rpc("record_view", { p_movie: id }).then(() => {}, () => {}); // then-гүй бол хүсэлт илгээгдэхгүй
     await stopPlayer();
     openMovie(id, { url: data.video_url });
   }
@@ -967,7 +1009,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
       return openPaywall(m);
     }
     if (desktopBlocked(movieId)) return;
-    sb.rpc("record_view", { p_movie: movieId });
+    sb.rpc("record_view", { p_movie: movieId }).then(() => {}, () => {});
     await stopPlayer();
     state.season = eps[i].season;
     openMovie(movieId, { url: data.video_url, episode: eps[i], next: eps[i + 1] || null });
@@ -1008,7 +1050,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     stopPolling();
     if (is18(m)) {
       $("#payBody").innerHTML = `<h2 id="pTitle">${esc(m.title)} үзэх</h2>
-        <p class="note">🔞 18+ кинонууд зөвхөн <b>18+ багц</b>-аар үзэгдэнэ. Энгийн багц, түрээсэд хамаарахгүй.</p>${soonNote}
+        <p class="note">${MM.rich("pay.18")}</p>${soonNote}
         ${adultPlans().map((p) => planBtn(p, m.id, null, null, p.description || `Бүх 18+ кино · ${Math.round(p.hours / 24)} хоног`)).join("") || `<p class="note">18+ багц одоогоор алга.</p>`}
         <div class="msg" id="payMsg" role="status"></div>`;
       if ($("#movieDlg").open) $("#movieDlg").close();
@@ -1017,9 +1059,9 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     }
     const rent = rentPlan(), rentPrice = m.rent_price || rent?.amount;
     $("#payBody").innerHTML = `<h2 id="pTitle">${esc(m.title)} үзэх</h2>
-      <p class="note">${m.kind === "series" ? "Бүх ангийг үзэхийн тулд багц эсвэл түрээс сонгоно уу." : "Багц эсвэл түрээс сонгоно уу."}</p>
+      <p class="note">${MM.rich(m.kind === "series" ? "pay.series" : "pay.movie")}</p>
       ${soonNote}
-      ${rent && rentPrice ? planBtn(rent, m.id, m.kind === "series" ? "Зөвхөн энэ цуврал" : "Зөвхөн энэ кино", rentPrice, `${rent.hours} цагийн турш үзнэ`) : ""}
+      ${rent && rentPrice ? planBtn(rent, m.id, T(m.kind === "series" ? "rent.series" : "rent.movie"), rentPrice, `${rent.hours} цагийн турш үзнэ`) : ""}
       ${subPlans().map((p) => planBtn(p, m.id)).join("")}
       <div class="msg" id="payMsg" role="status"></div>`;
     if ($("#movieDlg").open) $("#movieDlg").close();
@@ -1029,9 +1071,9 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     $("#menu").hidden = true;
     if (PAY && !state.user) { openAuth("Багц авахын тулд эхлээд нэвтэрнэ үү."); return; }
     stopPolling();
-    $("#payBody").innerHTML = `<h2 id="pTitle">Багц сонгох</h2><p class="note">Бүх кино, цувралыг хязгааргүй үзнэ.</p>${soonNote}
+    $("#payBody").innerHTML = `<h2 id="pTitle">${E("plan.h")}</h2><p class="note">${MM.rich("plan.lead")}</p>${soonNote}
       ${subPlans().map((p) => planBtn(p, null)).join("") || `<p class="note">Одоогоор идэвхтэй багц алга.</p>`}
-      ${adultPlans().length ? `<p class="note" style="margin-top:14px">🔞 <b>18+ багц</b> — тусдаа. Зөвхөн 18+ кинонууд орно, дээрх багцад 18+ орохгүй.</p>${adultPlans().map((p) => planBtn(p, null, null, null, p.description || `Бүх 18+ кино · ${Math.round(p.hours / 24)} хоног`)).join("")}` : ""}
+      ${adultPlans().length ? `<p class="note" style="margin-top:14px">${MM.rich("plan.18")}</p>${adultPlans().map((p) => planBtn(p, null, null, null, p.description || `Бүх 18+ кино · ${Math.round(p.hours / 24)} хоног`)).join("")}` : ""}
       <div class="msg" id="payMsg" role="status"></div>`;
     if (!$("#payDlg").open) $("#payDlg").showModal();
   }
@@ -1072,7 +1114,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
   function authMsg(text, kind = "") { const m = $("#authMsg"); m.textContent = text; m.className = "msg " + kind; }
   function openAuth(hint) {
     authMsg(""); $("#phoneForm").hidden = false; $("#codeForm").hidden = true; $("#pinSetForm").hidden = true; $("#googleBtn").hidden = false; $("#pin").value = "";
-    $("#authHint").textContent = hint || "Кино үзэхийн тулд нэвтэрнэ үү.";
+    $("#authHint").textContent = hint || T("auth.hint");
     if ($("#movieDlg").open) $("#movieDlg").close();
     $("#authDlg").showModal();
   }
@@ -1168,6 +1210,8 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     if ((el = t("[data-season]"))) { state.season = +el.dataset.season; openMovie(state.current.id); return; }
     if ((el = t("[data-cat]"))) { openCat(el.dataset.cat); return; }
     if ((el = t("[data-chip]"))) { const ck = el.dataset.chip; if (ck === "18+" && !ageConfirmed()) { confirmAge().then((ok) => { if (ok) { state.cat = ck; if (["home", "new", "top"].includes(state.view)) state.view = "all"; render(); } }); return; } state.cat = ck; if (state.view === "home" || state.view === "new" || state.view === "top") state.view = "all"; render(); return; }
+    if (t("[data-plans]")) { openSubPaywall(); return; }
+    if ((el = t("#catBtn"))) { const m = $("#catMenu"), r = el.getBoundingClientRect(); m.style.left = r.left + "px"; m.hidden = !m.hidden; return; }
     if ((el = t("[data-view]"))) { e.preventDefault(); setView(el.dataset.view); return; }
     if ((el = t("[data-more]"))) { const [v, c] = el.dataset.more.split(":"); v === "cat" ? openCat(c) : setView(v); return; }
     if ((el = t("[data-dot]"))) { showSlide(+el.dataset.dot); startHero(); return; }
@@ -1183,7 +1227,6 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     h.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { showSlide(state.hero + (dx < 0 ? 1 : -1)); startHero(); } });
     h.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   })();
-  $("#catBtn").addEventListener("click", (e) => { const m = $("#catMenu"), r = e.currentTarget.getBoundingClientRect(); m.style.left = r.left + "px"; m.hidden = !m.hidden; });
   $("#userBtn").addEventListener("click", () => { if (!state.user) { openAuth(); return; } $("#menu").hidden = !$("#menu").hidden; });
   $("#bellBtn").addEventListener("click", () => toast("Шинэ мэдэгдэл алга"));
   $("#menuPlans").addEventListener("click", openSubPaywall);
@@ -1208,11 +1251,11 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
     setTimeout(() => { el.classList.add("out"); document.body.classList.remove("splashing"); setTimeout(() => el.remove(), 400); }, wait);
   }
   setTimeout(hideSplash, 3500);
-  renderCats();
+  MM.set(store.get("mm.site", null)); applySite(); // өмнөх удаагийн хуулбар: анивчихгүй
   (async () => {
     render(); startHero();
     if (!sb) { hideSplash(); return; }
-    [state.movies] = await Promise.all([loadMovies(), loadPlans()]);
+    [state.movies] = await Promise.all([loadMovies(), loadPlans(), loadSite()]);
     const { data } = await sb.auth.getSession();
     await onUser(data.session?.user || null);
     hideSplash();
