@@ -197,9 +197,10 @@ dialog::backdrop { background: #000c; }
 
     <section id="tab-payments" hidden>
       <div class="stats" id="payStats"></div>
+      <p style="margin:6px 0 14px;font-size:13px;opacity:.75">Дээрх болон доорх орлого зөвхөн QPay 1 дансных. QPay 2-ын орлого тусдаа бүртгэгдэнэ.</p>
       <div class="rev">
         <div class="rev-head">
-          <b>Орлогын задаргаа</b>
+          <b>QPay 1 — орлогын задаргаа</b>
           <div class="seg" id="revSeg">
             <button data-g="day" aria-pressed="true">Өдрөөр</button>
             <button data-g="week" aria-pressed="false">7 хоногоор</button>
@@ -207,7 +208,7 @@ dialog::backdrop { background: #000c; }
           </div>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Хугацаа</th><th>Төлбөрийн тоо</th><th>Багц</th><th>Түрээс</th><th>Нийт орлого</th><th></th></tr></thead>
+          <thead><tr><th>Хугацаа</th><th>Төлбөрийн тоо</th><th>Багц</th><th>Түрээс</th><th>QPay 1 орлого</th><th></th></tr></thead>
           <tbody id="revRows"></tbody>
         </table></div>
       </div>
@@ -873,8 +874,8 @@ dialog::backdrop { background: #000c; }
       ["Өнөөдөр", fmt(tot((r) => String(r.day) === today))],
       ["Энэ 7 хоног", fmt(tot((r) => String(r.day) >= week))],
       ["Энэ сар", fmt(tot((r) => String(r.day).slice(0, 7) === month))],
-      ["Нийт орлого", fmt(tot(() => true))],
-      ["Амжилттай төлбөр", cntAll],
+      ["QPay 1 орлого", fmt(tot(() => true))],
+      ["QPay 1 төлбөр", cntAll],
       ["Хүлээгдэж буй", rows.filter((r) => r.status === "pending").length],
     ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
     renderRevenue();

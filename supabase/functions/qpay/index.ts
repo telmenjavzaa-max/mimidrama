@@ -4,7 +4,8 @@
 // GET/POST ?callback=1&payment_id=...                         → QPay-ийн callback
 // Нууц тохиргоо (Supabase → Edge Functions → Secrets):
 //   QPAY_USERNAME, QPAY_PASSWORD, QPAY_INVOICE_CODE, (сонголттой) QPAY_BASE_URL
-//   QPAY2_* — 2026-12-11-нээс шинэ нэхэмжлэх үүсгэхгүй (зөвхөн өмнө үүссэн нэхэмжлэхийг шалгахад)
+//   QPAY2_USERNAME, QPAY2_PASSWORD, QPAY2_INVOICE_CODE — хоёр дахь данс. Хуваарилалт: public.next_qpay_account()
+//   (public.qpay_split.enabled = false үед бүгд QPay 1). Админ самбарын орлого зөвхөн QPay 1.
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -194,7 +195,10 @@ Deno.serve(async (req: Request) => {
         description = `MimiDrama — ${movie.title} (${plan.hours} цаг)`;
       }
 
-      const acct = 1; // бүх төлбөр үндсэн QPay данс руу
+      // Өдрийн босго давсны дараа QPay 1/2 ээлжилнэ; алдаа гарвал үндсэн данс
+      let acct = 1;
+      try { acct = Number(await db("rpc/next_qpay_account", { method: "POST", body: "{}" })) === 2 ? 2 : 1; } catch (e) { console.error("split", e); }
+      if (acct === 2 && !(env2(2, "USERNAME") && env2(2, "PASSWORD") && env2(2, "INVOICE_CODE"))) acct = 1;
       const [payment] = await db("payments", {
         method: "POST",
         body: JSON.stringify({
@@ -206,21 +210,29 @@ Deno.serve(async (req: Request) => {
         }),
       });
 
-      const invoiceCode = env2(acct, "INVOICE_CODE")?.trim();
-      if (!invoiceCode) throw new Error("QPAY_INVOICE_CODE тохируулаагүй байна");
-      const token = await qpayToken(acct);
-      const inv = await qpay("/v2/invoice", token, {
-        invoice_code: invoiceCode,
-        sender_invoice_no: payment.id,
-        invoice_receiver_code: "terminal",
-        invoice_description: description,
-        amount,
-        callback_url: `${SB_URL}/functions/v1/qpay?callback=1&payment_id=${payment.id}`,
-      }, acct);
+      const makeInvoice = async (a: number) => {
+        const invoiceCode = env2(a, "INVOICE_CODE")?.trim();
+        if (!invoiceCode) throw new Error("QPAY_INVOICE_CODE тохируулаагүй байна");
+        return await qpay("/v2/invoice", await qpayToken(a), {
+          invoice_code: invoiceCode,
+          sender_invoice_no: payment.id,
+          invoice_receiver_code: "terminal",
+          invoice_description: description,
+          amount,
+          callback_url: `${SB_URL}/functions/v1/qpay?callback=1&payment_id=${payment.id}`,
+        }, a);
+      };
+      let inv;
+      try { inv = await makeInvoice(acct); } catch (e) {
+        if (acct !== 2) throw e;
+        console.error("qpay2 → qpay1", e); // QPay 2 ажиллахгүй бол үндсэн дансаар
+        acct = 1;
+        inv = await makeInvoice(1);
+      }
 
       await db(`payments?id=eq.${payment.id}`, {
         method: "PATCH",
-        body: JSON.stringify({ qpay_invoice_id: inv.invoice_id }),
+        body: JSON.stringify({ qpay_invoice_id: inv.invoice_id, qpay_account: acct }),
       });
 
       return json({
