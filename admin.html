@@ -311,7 +311,7 @@ dialog::backdrop { background: #000c; }
     </section>
 
     <section id="tab-admins" hidden>
-      <h1 data-h="admins" style="margin-bottom:14px"></h1>
+      <h1 style="margin-bottom:14px">Админууд</h1>
       <form class="toolbar" id="adminForm">
         <input id="aEmail" type="email" required placeholder="Шинэ админы Gmail хаяг…" aria-label="Админы имэйл" autocomplete="off">
         <button class="btn primary" id="aAdd">+ Админ нэмэх</button>
@@ -425,7 +425,7 @@ dialog::backdrop { background: #000c; }
 </dialog>
 
 <script src="config.js"></script>
-<script src="site.js?v=1"></script>
+<script src="site.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (() => {
@@ -531,7 +531,7 @@ dialog::backdrop { background: #000c; }
 
   // ---------- Цэс ----------
   const MM = window.MM, T = MM.T, E = (k) => esc(T(k));
-  const TABS = MM.NAV.flatMap(([, l]) => l);
+  const TABS = [...MM.NAV.flatMap(([, l]) => l), "admins"]; // «Админууд» цэсэнд харагдахгүй, admin.html#admins хаягаар нээгдэнэ
   let tab = "home", renaming = false;
   const renInput = (k) => `<input data-ren="${k}" value="${E(k)}" maxlength="40" placeholder="${esc(MM.TX[k][2])}" aria-label="${esc(MM.TX[k][1])}" title="${esc(MM.TX[k][1])}">`;
   function drawNav() {
@@ -539,11 +539,12 @@ dialog::backdrop { background: #000c; }
     $("#navItems").innerHTML = MM.NAV.map(([g, l]) => `<div>${renaming ? renInput("adm." + g) : `<small>${E("adm." + g)}</small>`}${l.map((k) => renaming ? renInput("adm." + k) : `<button type="button" data-tab="${k}"${tab === k ? ' aria-current="page"' : ""}>${E("adm." + k)}</button>`).join("")}</div>`).join("");
     drawNames();
   }
+  const tabName = () => (tab === "admins" ? "Админууд" : T("adm." + tab));
   function drawNames() {
     document.querySelectorAll("[data-h]").forEach((h) => (h.textContent = T("adm." + h.dataset.h)));
-    $("#navBtn span").textContent = T("adm." + tab);
+    $("#navBtn span").textContent = tabName();
     $("#renBtn").textContent = renaming ? "Болсон" : "Цэсний нэр солих"; $("#renBtn").classList.toggle("primary", renaming);
-    document.title = `${T("adm." + tab)} — MimiDrama админ`;
+    document.title = `${tabName()} — MimiDrama админ`;
   }
   const openNav = (on) => { $("#side").classList.toggle("open", on); $("#navBtn").setAttribute("aria-expanded", on); };
   const LOAD = { home: () => loadHome(), orders: () => loadOrders(), money: () => loadMoney(), users: () => loadUsers(), grants: () => loadGrants(), views: () => loadViews(), texts: () => drawTexts(), menu: () => drawMenu(), layout: () => drawLayout(), admins: () => loadAdmins() };
@@ -569,6 +570,7 @@ dialog::backdrop { background: #000c; }
     const u = e.target.closest("[data-user]"); if (u) openGrant({ id: u.dataset.user, label: u.dataset.label });
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") openNav(false); });
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (startedFor && TABS.includes(h) && h !== tab) goTab(h); });
   const chips = (sel, on) => $(sel).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; document.querySelectorAll(sel + " button").forEach((x) => x.setAttribute("aria-pressed", x === b)); on(b.dataset.v); });
   const failBox = (error) => `<p class="warn">Ачаалж чадсангүй: ${esc(error.message)}</p>`;
   const userBtn = (id, label) => `<button type="button" class="lnk" data-user="${esc(id)}" data-label="${esc(label)}">${esc(label)}</button>`;

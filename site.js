@@ -81,9 +81,8 @@ window.MM = (() => {
     "adm.texts": [7, "Сайтын бүх үг", "Нэр, бичвэр"],
     "adm.menu": [7, "Сайтын цэс", "Цэс"],
     "adm.layout": [7, "Нүүр хуудасны хэсгүүд", "Нүүр хуудас"],
-    "adm.admins": [7, "Админ эрхтэй хүмүүс", "Админууд"],
   };
-  const NAV = [["g1", ["home", "orders", "money", "users", "grants", "views"]], ["g2", ["movies"]], ["g3", ["plans", "texts", "menu", "layout", "admins"]]];
+  const NAV = [["g1", ["home", "orders", "money", "users", "grants", "views"]], ["g2", ["movies"]], ["g3", ["plans", "texts", "menu", "layout"]]];
 
   // Сайтын цэс. top = дээд цэс, tab = утасны доод цэс.
   const MENU = [
