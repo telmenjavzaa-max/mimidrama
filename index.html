@@ -939,7 +939,7 @@ footer .fine { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-t
       const E = player.Events || {};
       let seeked = false;
       player.on(E.Loaded || "loaded", async () => { if (seeked) return; seeked = true; try { k.dur = await player.getDuration(); } catch {} if (start && (!k.dur || start < k.dur - 60)) { try { await player.seekTo(start); } catch {} } });
-      player.on(E.TimeUpdate || "timeupdate", (ev) => { const t = ev?.data?.currentTime; if (!(t >= 0)) return; k.pos = t; if (Date.now() - k.last > 15000) { k.last = Date.now(); saveProgress(m.id, epId, t, k.dur, isLast); } });
+      player.on(E.TimeUpdate || "timeupdate", (ev) => { const t = ev?.data?.currentTime; if (!(t >= 0)) return; k.pos = t; if (Date.now() - k.last > 60000) { k.last = Date.now(); saveProgress(m.id, epId, t, k.dur, isLast); } });
       player.on(E.Pause || "pause", () => { if (k.pos) saveProgress(m.id, epId, k.pos, k.dur, isLast); });
       player.on(E.Ended || "ended", () => { saveProgress(m.id, epId, k.dur || 1e9, k.dur || 1, isLast); if (playing.next) playEpisode(playing.next.id); });
     } catch (e) { console.warn("Kinescope API ачаалагдсангүй", e); fallback(); }
